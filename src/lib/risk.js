@@ -22,7 +22,18 @@ export function batchRisks(batches, products, rates, today = dateKey()) {
       const fraction = atRisk / batch.qty;
       const level = fraction > redAbove ? 'red' : fraction >= amberFrom ? 'amber' : 'green';
       const discount = Math.min(markdownCap, Math.round(fraction * markdownScale));
-      return { ...batch, product, days, atRisk, fraction, level, discount };
+      return {
+        ...batch,
+        product,
+        days,
+        rate,
+        alreadyProjected,
+        projected,
+        atRisk,
+        fraction,
+        level,
+        discount,
+      };
     })
     .sort((a, b) => b.fraction - a.fraction || compareBatches(a, b));
 }

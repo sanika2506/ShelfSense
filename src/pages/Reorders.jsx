@@ -1,8 +1,12 @@
 import { CalendarDays, CloudSun, Info, TrendingUp } from 'lucide-react';
 import { Empty, PageHeader, PanelHeader, TextLink, TableRegion } from '../components/UI.jsx';
 import SpecularButton from '../components/SpecularButton.jsx';
+import { forecastRules } from '../lib/decisionRules.js';
+import ShelfTimeMachine from '../components/ShelfTimeMachine.jsx';
+import SmartBundles from '../components/SmartBundles.jsx';
+import './Planning.css';
 
-export default function Reorders({ suggestions, weatherStatus }) {
+export default function Reorders({ data, risks, suggestions, today, weatherStatus }) {
   const suggestedCount = suggestions.filter((item) => item.qty > 0).length;
   return (
     <>
@@ -17,7 +21,7 @@ export default function Reorders({ suggestions, weatherStatus }) {
           <TrendingUp size={20} />
           <span>
             <strong>{suggestedCount} reorder suggestions</strong>
-            <small>Includes a two-day safety buffer</small>
+            <small>Includes a {forecastRules.safetyDays}-day safety buffer</small>
           </span>
         </div>
         <div>
@@ -30,7 +34,7 @@ export default function Reorders({ suggestions, weatherStatus }) {
           </span>
         </div>
       </div>
-      <section className="panel">
+      <section className="panel planning-panel">
         <PanelHeader title="Stock recommendations" description="Ranked by suggested order quantity." />
         {!suggestions.length ? (
           <Empty
@@ -81,9 +85,18 @@ export default function Reorders({ suggestions, weatherStatus }) {
                           <Info size={14} /> Why this amount?
                         </SpecularButton>
                         <p>
+                          Sales from the last {forecastRules.historyDays} complete days, with weekend sales
+                          weighted ×{forecastRules.weekendWeight}. {item.event.label || 'No matching event'} ·{' '}
+                          {item.weather.label || 'No matching weather boost'}.
+                        </p>
+                        <p>
                           {item.base.toFixed(2)} base units/day × {item.event.multiplier.toFixed(2)} event ×{' '}
-                          {item.weather.multiplier.toFixed(2)} weather × {item.days} days − {item.stock} in
-                          stock. Positive results are rounded up.
+                          {item.weather.multiplier.toFixed(2)} weather = {item.rate.toFixed(2)} units/day.
+                        </p>
+                        <p>
+                          {item.rate.toFixed(2)} units/day × {item.days} days ({item.product.lead_time_days}{' '}
+                          lead time + {forecastRules.safetyDays} safety) − {item.stock} in stock. Round up and
+                          use a minimum of zero to order {item.qty} units.
                         </p>
                       </details>
                     </td>
@@ -94,6 +107,8 @@ export default function Reorders({ suggestions, weatherStatus }) {
           </TableRegion>
         )}
       </section>
+      <ShelfTimeMachine batches={data.batches} risks={risks} suggestions={suggestions} today={today} />
+      <SmartBundles data={data} risks={risks} suggestions={suggestions} today={today} />
     </>
   );
 }

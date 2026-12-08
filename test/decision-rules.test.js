@@ -67,6 +67,10 @@ test('expiry rules distinguish exact risk boundaries and cap markdowns', () => {
     [...rates.keys()].map((id) => risks.get(id).discount),
     [5, 10, 25, 30, 40],
   );
+  assert.deepEqual(
+    ['rate', 'alreadyProjected', 'projected', 'atRisk'].map((field) => risks.get('amber-end')[field]),
+    [5, 0, 5, 5],
+  );
 });
 
 test('shop health handles empty inventory and counts shortages only for measured demand', () => {

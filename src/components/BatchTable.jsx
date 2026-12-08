@@ -2,6 +2,7 @@ import { Pencil, Tag, Trash2 } from 'lucide-react';
 import { money, shortDate } from '../lib/dates.js';
 import { salePrice } from '../lib/risk.js';
 import { Empty, IconButton, RiskBadge, TableRegion } from './UI.jsx';
+import RiskTrace from './RiskTrace.jsx';
 
 export default function BatchTable({ batches, today, onEdit, onRemove, onMarkdown }) {
   if (!batches.length)
@@ -37,7 +38,10 @@ export default function BatchTable({ batches, today, onEdit, onRemove, onMarkdow
               </td>
               <td>
                 {batch.level ? (
-                  <RiskBadge level={batch.level} expired={batch.expiry_date < today} />
+                  <>
+                    <RiskBadge level={batch.level} expired={batch.expiry_date < today} />
+                    <RiskTrace batch={batch} />
+                  </>
                 ) : (
                   <span className="muted">Sold out</span>
                 )}

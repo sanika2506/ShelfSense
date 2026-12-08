@@ -1,0 +1,115 @@
+.planning-panel {
+  margin-bottom: 15px;
+}
+.planning-body {
+  display: grid;
+  gap: 12px;
+  padding: 0 18px 18px;
+}
+.planning-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.planning-controls label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  min-width: 0;
+}
+.planning-controls select,
+.planning-controls input[type='range'] {
+  min-height: 44px;
+}
+.planning-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+}
+.planning-options legend {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  padding: 0 4px;
+}
+.planning-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  min-height: 44px;
+}
+.planning-options input[type='checkbox'] {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--green);
+}
+.projection-table {
+  table-layout: fixed;
+}
+.projection-table th,
+.projection-table td {
+  min-width: 0;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.projection-table tbody th {
+  color: var(--ink);
+  background: transparent;
+  text-transform: none;
+}
+.bundle-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0 18px 18px;
+}
+.bundle-list li {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+}
+.bundle-list h3 {
+  font-size: 14px;
+}
+.bundle-facts {
+  display: grid;
+  gap: 5px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  margin: 4px 0 0;
+}
+.bundle-facts dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+.bundle-facts dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.bundle-facts s {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 575px) {
+  .planning-controls {
+    grid-template-columns: 1fr;
+  }
+  .projection-table th,
+  .projection-table td {
+    padding: 7px 4px;
+  }
+}

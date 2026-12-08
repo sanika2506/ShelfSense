@@ -24,6 +24,14 @@ test('landing and dashboard pass axe and expose daily revenue values', async ({ 
     page.getByRole('table', { name: 'Revenue over the last seven complete days' }).getByRole('row'),
   ).toHaveCount(8);
   await check();
+
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name: 'Reorders' }).click();
+  await expect(page.getByRole('heading', { name: 'Smart Bundles' })).toBeVisible();
+  await check();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 880 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
 });
 
 test('a 320px inventory page supports keyboard navigation and 44px row actions', async ({ page }) => {

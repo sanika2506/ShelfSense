@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CloudSun, LogOut, MapPin } from 'lucide-react';
 import { Button, EditForm, Message, PageHeader, PanelHeader } from '../components/UI.jsx';
+import { loginUrl } from '../lib/entry.js';
 
 export default function Settings({ settings, demo, user, saveSettings, signOut }) {
   const [signoutError, setSignoutError] = useState('');
@@ -22,7 +23,7 @@ export default function Settings({ settings, demo, user, saveSettings, signOut }
       <section className="panel padded-panel">
         <PanelHeader title={demo ? 'Demo workspace' : 'Your account'} description={demo
           ? 'Demo inventory and sales are saved in this browser.' : user?.email} action={<CloudSun size={22} />} />
-        {demo ? <a href="#/login" className="button primary">Sign in to your shop</a>
+        {demo ? <a href={loginUrl} className="button primary">Sign in to your shop</a>
           : <Button variant="secondary" onClick={async () => {
             try { await signOut(); } catch (error) { setSignoutError(error.message); }
           }}><LogOut size={17} /> Sign out</Button>}

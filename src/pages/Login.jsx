@@ -4,6 +4,7 @@ import { Brand } from '../components/Navbar.jsx';
 import { Button, Message } from '../components/UI.jsx';
 import { supabase } from '../lib/supabase.js';
 import { unwrap } from '../lib/store.js';
+import { demoUrl } from '../lib/entry.js';
 
 export default function Login() {
   const [signup, setSignup] = useState(false);
@@ -56,7 +57,7 @@ export default function Login() {
         {supabase && <button type="button" className="text-link" disabled={busy} onClick={() => { setSignup(!signup); setError(''); setNotice(''); }}>
           {signup ? 'I already have an account' : 'Create an account'}
         </button>}
-        <div className="login-demo"><a className="button secondary" href="#/dashboard">Open the demo <ArrowRight size={17} /></a></div>
+        <div className="login-demo"><a className="button secondary" href={demoUrl}>Open the demo <ArrowRight size={17} /></a></div>
       </div>
     </section>
   </main>;

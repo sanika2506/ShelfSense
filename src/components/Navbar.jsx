@@ -2,6 +2,7 @@ import { Activity, ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronDown,
   LogIn, Mic, Package, ReceiptText, Settings, Sprout } from 'lucide-react';
 import { Button } from './UI.jsx';
 import { speechSupported } from './VoiceButton.jsx';
+import { loginUrl } from '../lib/entry.js';
 
 export const views = [
   { route: 'dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -38,7 +39,7 @@ export function Navbar({ route, demo, user, health }) {
         <span><small>SHOP HEALTH</small><strong>{health === null ? 'No data yet' : `${health} / 100`}</strong></span>
         <ArrowUpRight size={15} />
       </a>
-      {demo && <a className="account-link" href="#/login"><LogIn size={17} /> Sign in to your shop</a>}
+      {demo && <a className="account-link" href={loginUrl}><LogIn size={17} /> Sign in to your shop</a>}
     </div>
   </aside>;
 }
@@ -53,7 +54,7 @@ export function Topbar({ route, demo, user }) {
       <Button variant="secondary" onClick={() => { location.hash = speechSupported() ? '/sales?mode=voice' : '/sales'; }}>
         {speechSupported() ? <Mic size={17} /> : <ReceiptText size={17} />}<span>{speechSupported() ? 'Voice sale' : 'Log sale'}</span>
       </Button>
-      <a className="avatar" title={demo ? 'Account' : user?.email} aria-label="Account settings" href={demo ? '#/login' : '#/settings'}>
+      <a className="avatar" title={demo ? 'Account' : user?.email} aria-label="Account settings" href={demo ? loginUrl : '#/settings'}>
         {demo ? 'CS' : user?.email?.slice(0, 2).toUpperCase()}
       </a>
     </div>

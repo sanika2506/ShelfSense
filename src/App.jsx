@@ -38,7 +38,8 @@ export default function App() {
   const hash = useSyncExternalStore(subscribeToLocation, getLocation);
   const [slug, search = ''] = hash.replace(/^#\/?/, '').split('?');
   const route = slug === 'login' || views.some((view) => view.route === slug) ? slug : 'dashboard';
-  const [auth, setAuth] = useState({ ready: !supabase, user: null });
+  const forceDemo = new URLSearchParams(window.location.search).get('demo') === '1';
+  const [auth, setAuth] = useState({ ready: !supabase || forceDemo, user: null });
   const [demoData, setDemoData] = useState(readDemo);
   const [shop, setShop] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -61,12 +62,12 @@ export default function App() {
     : forecast?.key === weatherKey ? 'Weather forecast unavailable' : 'Checking weather forecast';
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || forceDemo) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setAuth({ ready: true, user: session?.user || null });
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [forceDemo]);
 
   useEffect(() => {
     const timer = setInterval(() => setToday(dateKey()), 60_000);

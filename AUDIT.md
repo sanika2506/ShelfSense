@@ -11,7 +11,7 @@ Baseline captured on 8 December 2026 at commit `5fd88c8`. Browser tests used iso
 | Step | Outcome |
 | --- | --- |
 | 1. Overview and markdown | The priority and price preview were clear. The range input worked with arrow keys and applying the markdown updated the batch. The chart had an invalid accessible label on its wrapper. |
-| 2. Inventory | Barcode search and expired-batch indicators worked. A 510-product fixture rendered and was searchable, but the interface mounted the full catalog at once. |
+| 2. Inventory | Barcode search and expired-batch indicators worked in the seeded catalog. A separate 510-product forecast fixture rendered all rows at once. |
 | 3. Sales | Typed voice transcript and manual entry worked. Invalid quantities were rejected. An oversized second line rolled back the first line. A rapid double-submit recorded a single sale and the expired batch was skipped. The mobile sales-history table could not be focused for horizontal scrolling. |
 | 4. Reorders and events | The calculation disclosure worked and event add/edit persisted. An empty shop and zero sales history produced usable empty/default states. |
 | 5. Settings and offline | Coordinates persisted, slow weather requests fell back, and the demo loaded and navigated offline after the service worker took control. |
@@ -44,3 +44,14 @@ The local Postgres audit exercised a second authenticated identity and an anonym
 | P2 | The root page opened the workspace directly, with no landing page, crawlable product overview, robots file, structured metadata, or system theme selection. | Add the requested landing page and visual system. |
 
 The design direction uses compact stock-and-sales groupings and subtle green accents for data hierarchy. References include [StockFlow's inventory workflow](https://www.behance.net/gallery/244902971/StockFlow-B2B-Inventory-POS-Dashboard) and [this retail analytics dashboard](https://dribbble.com/shots/27799358-Inventory-Product-Listing-Sales-Analytics-Dashboard-UI).
+
+## Desktop landing release
+
+| Desktop surface | Performance | Accessibility | Best practices | SEO | LCP | Total blocking time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before, workspace at `/` | 100 | 96 | 100 | 91 | 0.7 s | 10 ms |
+| After, landing page at `/` | 100 | 100 | 100 | 100 | 0.5 s | 0 ms |
+
+The comparison measures the public entry before and after the route change. The workspace now lives at `/app`. Playwright verified the landing links, footer, FAQ, early legacy redirects, and offline workspace entry. Axe found no A/AA violations on the desktop landing page. The production build reported no oversized chunks.
+
+[New desktop landing and footer](screenshots/audit/after-desktop.jpg)

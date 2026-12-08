@@ -2,11 +2,11 @@
 
 ShelfSense helps small retailers prevent stockouts and reduce losses from expired inventory. It was built for the Campus & Industries challenge in the small retail and inventory vertical.
 
-[Open the live ShelfSense demo](https://shelf-sense-bgty.vercel.app)
+[Explore ShelfSense](https://shelf-sense-bgty.vercel.app/) · [Open the live demo](https://shelf-sense-bgty.vercel.app/app?demo=1)
 
-![ShelfSense overview showing the daily markdown, sales chart, and expiry watchlist](screenshots/dashboard.jpg)
+![ShelfSense desktop landing page and sample inventory dashboard](public/shelfsense-preview.jpg)
 
-[Reorder forecasts](screenshots/reorders.jpg) · [Mobile overview](screenshots/mobile.jpg)
+[Workspace overview](screenshots/dashboard.jpg) · [Reorder forecasts](screenshots/reorders.jpg) · [Mobile overview](screenshots/mobile.jpg)
 
 ## Run locally
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-The app opens on a seeded demo with 18 products, 8 batches, and 30 days of sales. Demo changes stay in your browser. Click **Sign in to your shop** to use a connected Supabase account.
+The root page explains how ShelfSense works. Click **Try the live demo** to open the inventory workspace at `/app` with 18 products, 8 batches, and 30 days of sales. Demo changes stay in your browser. Click **Sign in** to use a connected Supabase account.
 
 ```sh
 npm test

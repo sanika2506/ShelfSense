@@ -4,8 +4,8 @@ import { addDays } from '../src/lib/dates.js';
 import { createDemo } from '../src/lib/demo.js';
 import { eventBoost } from '../src/lib/events.js';
 import { dailyRates, reorderSuggestions } from '../src/lib/forecast.js';
-import { batchRisks, breakEvenDiscount } from '../src/lib/risk.js';
-import { recordDemoSale } from '../src/lib/store.js';
+import { batchRisks, breakEvenDiscount, salePrice } from '../src/lib/risk.js';
+import { recordDemoSale, saveDemoRow } from '../src/lib/store.js';
 import { parseVoice } from '../src/lib/voiceParser.js';
 import { fetchWeather, weatherBoost } from '../src/lib/weather.js';
 
@@ -37,6 +37,18 @@ test('demo sale deducts earliest expiry first and retries do not double log', ()
   assert.deepEqual(demo, after);
   assert.throws(() => recordDemoSale(demo, [...items, { product_id: 'product-0', qty: 1000 }], 'voice', 'request-2', today), /sellable units/);
   assert.deepEqual(demo, after);
+});
+
+test('new demo batches start at full price and can be sold', () => {
+  const data = createDemo(today);
+  saveDemoRow(data, 'batches', {
+    product_id: 'product-9', qty: 5, cost: 20, price: 35, received_date: today, expiry_date: addDays(today, 3),
+  });
+  const batch = data.batches.at(-1);
+  assert.equal(salePrice(batch), 35);
+  recordDemoSale(data, [{ product_id: 'product-9', qty: 2 }], 'manual', 'new-batch', today);
+  assert.equal(data.batches.at(-1).qty, 3);
+  assert.equal(data.sales[0].total, 70);
 });
 
 test('overlapping event demand is capped and doubles a zero-stock recommendation', () => {

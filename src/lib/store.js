@@ -8,7 +8,10 @@ const demoKey = 'shelfsense-demo-v1';
 export function readDemo() {
   try {
     const data = JSON.parse(localStorage.getItem(demoKey));
-    if (data?.requests && Array.isArray(data.products)) return data;
+    if (data?.requests && Array.isArray(data.products) && Array.isArray(data.batches)) {
+      data.batches = data.batches.map((batch) => ({ discount_pct: 0, ...batch }));
+      return data;
+    }
   } catch { /* Start a fresh demo if storage is unavailable or invalid. */ }
   return createDemo();
 }
@@ -82,8 +85,12 @@ export function saveDemoRow(data, table, row, expectedQty) {
   if (table === 'batches' && row.id && 'qty' in row && data.batches[index].qty !== expectedQty) {
     throw new Error('Stock changed while you were editing. Refresh and try again.');
   }
-  if (index === -1) data[table].push({ id: crypto.randomUUID(), ...row });
-  else data[table][index] = { ...data[table][index], ...row };
+  if (index === -1) {
+    const defaults = table === 'batches' ? { discount_pct: 0 } : {};
+    data[table].push({ id: crypto.randomUUID(), ...defaults, ...row });
+  } else {
+    data[table][index] = { ...data[table][index], ...row };
+  }
 }
 
 export function removeDemoRow(data, table, id) {

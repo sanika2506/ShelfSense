@@ -60,12 +60,11 @@ Import the GitHub repository into Vercel with the Vite preset and deploy `main`.
 ## Tests
 
 ```sh
-npm test
 npx playwright install chromium
-npm run test:e2e
+npm test
 ```
 
-The Node suite covers inventory logic, the signup endpoint, and Postgres row-level isolation. The Playwright suite covers landing navigation, button and sidebar interactions, signup, sessions, and demo access. By default, browser tests run locally with isolated auth and inventory fixtures. Set `PLAYWRIGHT_EXECUTABLE_PATH` to use a Chromium browser already installed on your machine. Set `SHELFSENSE_E2E_URL` to a deployed test environment to exercise real signup, which creates a disposable account with a random address.
+The full test command runs inventory, signup, and Postgres tests, then starts a production preview for the Playwright workflows. The browser smoke test signs in, confirms a reviewed sale, and opens the expiry watchlist with isolated fixtures. [Testing instructions](TESTING.md)
 
 ## Interface and motion
 

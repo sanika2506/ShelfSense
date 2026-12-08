@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write",
-    "test": "node --test",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test",
     "test:e2e": "playwright test",
     "seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed.js"
   },

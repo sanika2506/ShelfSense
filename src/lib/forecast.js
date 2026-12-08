@@ -15,7 +15,9 @@ export function dailyRates(sales, today = dateKey()) {
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
   const rates = new Map();
   for (const sale of sales) {
-    const index = daysBetween(today, dateKey(sale.sold_at)) + historyDays;
+    const savedAt = new Date(sale?.sold_at);
+    if (!Number.isFinite(savedAt.getTime()) || !Number.isInteger(sale.qty) || sale.qty <= 0) continue;
+    const index = daysBetween(today, dateKey(savedAt)) + historyDays;
     if (index < 0 || index >= weights.length) continue;
     rates.set(sale.product_id, (rates.get(sale.product_id) || 0) + (sale.qty * weights[index]) / totalWeight);
   }

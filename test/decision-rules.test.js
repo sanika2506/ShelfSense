@@ -1,8 +1,45 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { batchRisks } from '../src/lib/risk.js';
+import { dailyRates, reorderSuggestions } from '../src/lib/forecast.js';
 import { shopHealth } from '../src/lib/shopHealth.js';
 import { isShopDate, validateInventoryRow, validSaleItems } from '../src/lib/shopInput.js';
+
+test('forecast weights complete weekend days and skips invalid or out-of-window records', () => {
+  const today = '2026-12-08';
+  const sales = [
+    { product_id: 'milk', sold_at: '2026-12-05T12:00:00+05:30', qty: 12 },
+    { product_id: 'bread', sold_at: '2026-12-07T12:00:00+05:30', qty: 15 },
+    { product_id: 'milk', sold_at: '2026-12-08T12:00:00+05:30', qty: 200 },
+    { product_id: 'bread', sold_at: '2026-11-20T12:00:00+05:30', qty: 200 },
+    { product_id: 'milk', sold_at: 'bogus', qty: 200 },
+    { product_id: 'bread', sold_at: '2026-12-06T12:00:00+05:30', qty: -2 },
+    null,
+  ];
+  assert.deepEqual(
+    [...dailyRates(sales, today)],
+    [
+      ['milk', 1],
+      ['bread', 1],
+    ],
+  );
+
+  const milk = { id: 'milk', name: 'Milk', category: 'Dairy', lead_time_days: 2 };
+  const [result] = reorderSuggestions(
+    [milk],
+    [
+      { product_id: 'milk', qty: 100, expiry_date: '2026-12-07' },
+      { product_id: 'milk', qty: 1, expiry_date: '2026-12-08' },
+    ],
+    dailyRates(sales, today),
+    [],
+    null,
+    today,
+  );
+  assert.equal(result.stock, 1);
+  assert.equal(result.qty, 3);
+  assert.deepEqual(reorderSuggestions([], [], new Map(), [], null, today), []);
+});
 
 test('expiry rules distinguish exact risk boundaries and cap markdowns', () => {
   const today = '2026-12-08';

@@ -52,7 +52,7 @@ To re-enable account email verification, set `SIGNUP_REQUIRE_EMAIL_CONFIRMATION=
 
 ## Deploy to Vercel
 
-Import the GitHub repository into Vercel with the Vite preset and deploy `main`. Set the signup and browser variables above before deployment. The build command is `npm run build` and the output directory is `dist`. Use `vercel dev` to exercise the server signup endpoint locally. The browser demo works with Vite alone.
+Import the GitHub repository into Vercel with the Vite preset and deploy `main`. Set the signup and browser variables above before deployment. The build command is `npm run build` and the output directory is `dist`. The signup function runs in Tokyo (`hnd1`), in the same region as the ShelfSense Supabase project. If you deploy with a different Supabase project, set `regions` in `vercel.json` to the closest Vercel region. Use `vercel dev` to exercise the server signup endpoint locally. The browser demo works with Vite alone.
 
 ## Signup tests
 

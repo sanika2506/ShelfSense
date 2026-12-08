@@ -2,6 +2,8 @@
 
 ShelfSense helps small retailers prevent stockouts and reduce losses from expired inventory. It was built for the Campus & Industries challenge in the small retail and inventory vertical.
 
+[Open the live ShelfSense demo](https://shelf-sense-bgty.vercel.app)
+
 ![ShelfSense overview showing the daily markdown, sales chart, and expiry watchlist](screenshots/dashboard.jpg)
 
 [Reorder forecasts](screenshots/reorders.jpg) · [Mobile overview](screenshots/mobile.jpg)

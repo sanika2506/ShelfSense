@@ -1,5 +1,20 @@
 import { expect, test } from '@playwright/test';
 
+test('the landing mist settles when a section enters view and skips reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 720 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const firstFeature = page.locator('.land-feature').first();
+  const filter = () => firstFeature.evaluate((element) => getComputedStyle(element).filter);
+  await expect.poll(filter).toContain('fade-content-mask');
+  await page.getByRole('navigation', { name: 'Product' }).getByRole('link', { name: 'Features' }).click();
+  await expect.poll(filter).toBe('none');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(firstFeature).toBeAttached();
+  await expect(page.locator('filter[id^="fade-content-mask-"]')).toHaveCount(0);
+});
+
 test('the landing page exposes its sections and routes at narrow and desktop widths', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/', { waitUntil: 'domcontentloaded' });

@@ -3,7 +3,6 @@ import FadeContent from '../FadeContent.jsx';
 import SpecularButton from '../SpecularButton.jsx';
 import { money } from '../../lib/dates.js';
 import { demoUrl } from '../../lib/entry.js';
-import { mistReveal } from './reveal.js';
 
 export default function DashboardPreview({ preview }) {
   const peak = Math.max(1, ...preview.series);
@@ -15,7 +14,6 @@ export default function DashboardPreview({ preview }) {
       id="live-demo"
       className="land-preview"
       aria-label="Live demo preview"
-      {...mistReveal}
       threshold={0.08}
     >
       <img

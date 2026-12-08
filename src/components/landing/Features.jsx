@@ -10,17 +10,16 @@ import {
   Settings2,
 } from 'lucide-react';
 import FadeContent from '../FadeContent.jsx';
-import { mistReveal } from './reveal.js';
 
 export default function Features({ preview }) {
   return (
     <section className="land-section" id="features">
-      <FadeContent as="header" className="land-section-head" {...mistReveal}>
+      <FadeContent as="header" className="land-section-head">
         <p className="land-kicker">Features</p>
         <h2>Stockroom to checkout, in one view.</h2>
         <p>See what’s on your shelves and decide what to sell, mark down, or reorder next.</p>
       </FadeContent>
-      <FadeContent className="land-bento" {...mistReveal} stagger={0.1}>
+      <FadeContent className="land-bento" stagger={0.1}>
         <article className="land-feature land-feature-stock">
           <span className="land-feature-icon">
             <ScanBarcode size={21} aria-hidden="true" />

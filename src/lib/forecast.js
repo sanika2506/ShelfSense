@@ -23,6 +23,12 @@ export function dailyRates(sales, today = dateKey()) {
 }
 
 export function reorderSuggestions(products, batches, rates, events, weather, today = dateKey()) {
+  const stockByProduct = new Map();
+  for (const batch of batches) {
+    if (batch.expiry_date >= today) {
+      stockByProduct.set(batch.product_id, (stockByProduct.get(batch.product_id) || 0) + batch.qty);
+    }
+  }
   return products
     .map((product) => {
       const days = product.lead_time_days + safetyDays;
@@ -31,11 +37,7 @@ export function reorderSuggestions(products, batches, rates, events, weather, to
       const event = eventBoost(events, product.category, today, end);
       const conditions = weatherBoost(weather, product.category, today, end);
       const rate = base * event.multiplier * conditions.multiplier;
-      const stock = batches.reduce(
-        (qty, batch) =>
-          batch.product_id === product.id && batch.expiry_date >= today ? qty + batch.qty : qty,
-        0,
-      );
+      const stock = stockByProduct.get(product.id) || 0;
       const qty = Math.max(0, Math.ceil(rate * days - stock - 1e-9));
       return { product, base, days, stock, rate, qty, event, weather: conditions };
     })

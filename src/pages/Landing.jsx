@@ -17,7 +17,6 @@ import FadeContent from '../components/FadeContent.jsx';
 import SpecularButton from '../components/SpecularButton.jsx';
 import DashboardPreview from '../components/landing/DashboardPreview.jsx';
 import Features from '../components/landing/Features.jsx';
-import { mistReveal } from '../components/landing/reveal.js';
 import { demoUrl, loginUrl, signupUrl } from '../lib/entry.js';
 import { getPreview } from '../lib/landingPreview.js';
 import './Landing.css';
@@ -98,7 +97,7 @@ export default function Landing() {
 
       <main id="landing-main" className="land-wrap" tabIndex={-1}>
         <section className="land-hero" aria-labelledby="landing-title">
-          <FadeContent className="land-hero-copy" {...mistReveal} trigger="mount" stagger={0.09}>
+          <FadeContent className="land-hero-copy" trigger="mount" stagger={0.09}>
             <p className="land-kicker land-hero-kicker">
               <span /> Inventory for independent retailers
             </p>
@@ -147,7 +146,7 @@ export default function Landing() {
             <p className="land-kicker">How it works</p>
             <h2>Three steps to know what’s in stock.</h2>
           </header>
-          <FadeContent as="ol" className="land-steps" {...mistReveal} stagger={0.1}>
+          <FadeContent as="ol" className="land-steps" stagger={0.1}>
             {steps.map(({ icon: Icon, title, detail }, index) => (
               <li key={title}>
                 <div className="land-step-head">
@@ -165,7 +164,7 @@ export default function Landing() {
           </FadeContent>
         </section>
 
-        <FadeContent as="section" className="land-cta" aria-labelledby="land-cta-title" {...mistReveal}>
+        <FadeContent as="section" className="land-cta" aria-labelledby="land-cta-title">
           <div>
             <h2 id="land-cta-title">Get your shelves in sync.</h2>
             <p>Start with your shop or explore a sample inventory first.</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Check, RotateCw, X } from 'lucide-react';
 import { Navbar, Topbar, views } from './components/Navbar.jsx';
 import { Button, Empty, Message } from './components/UI.jsx';
@@ -6,24 +6,18 @@ import MarkdownDialog from './components/MarkdownDialog.jsx';
 import SpecularButton from './components/SpecularButton.jsx';
 import useShop from './hooks/useShop.js';
 import useShopForecast from './hooks/useShopForecast.js';
-import Dashboard from './pages/Dashboard.jsx';
-import Inventory from './pages/Inventory.jsx';
-import Sales from './pages/Sales.jsx';
-import Reorders from './pages/Reorders.jsx';
-import Events from './pages/Events.jsx';
-import Settings from './pages/Settings.jsx';
-import Login from './pages/Login.jsx';
 import { recoveryCallback, supabase } from './lib/supabase.js';
 import { unwrap } from './lib/store.js';
 
 const pageByRoute = {
-  dashboard: Dashboard,
-  inventory: Inventory,
-  sales: Sales,
-  reorders: Reorders,
-  events: Events,
-  settings: Settings,
+  dashboard: lazy(() => import('./pages/Dashboard.jsx')),
+  inventory: lazy(() => import('./pages/Inventory.jsx')),
+  sales: lazy(() => import('./pages/Sales.jsx')),
+  reorders: lazy(() => import('./pages/Reorders.jsx')),
+  events: lazy(() => import('./pages/Events.jsx')),
+  settings: lazy(() => import('./pages/Settings.jsx')),
 };
+const Login = lazy(() => import('./pages/Login.jsx'));
 const getLocation = () => window.location.hash;
 
 function subscribeToLocation(callback) {
@@ -156,7 +150,15 @@ export default function App() {
             </div>
           )}
           {data ? (
-            <Page key={[activeRoute, search, userId || 'demo'].join(':')} {...pageProps} />
+            <Suspense
+              fallback={
+                <p className="muted" role="status">
+                  Opening workspace section…
+                </p>
+              }
+            >
+              <Page key={[activeRoute, search, userId || 'demo'].join(':')} {...pageProps} />
+            </Suspense>
           ) : (
             !error && (
               <div className="panel" role="status">

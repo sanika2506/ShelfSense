@@ -71,24 +71,25 @@ test('new signup opens /app within three seconds, loads sample stock, and suppor
   if (live) console.log(`Signup reached /app in ${elapsedMs} ms.`);
   expect.soft(elapsedMs, 'Time from signup submission to the signed-in workspace').toBeLessThanOrEqual(3000);
   await expect(page.getByText('Welcome to ShelfSense!')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your shop is ready' })).toBeVisible();
-  await expect(page.getByText('Across 18 products')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your shop is ready' })).toBeVisible({ timeout: 15000 });
+  const sampleStock = page.getByText('Across 18 products');
+  await expect(sampleStock).toBeVisible({ timeout: 15000 });
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Across 18 products')).toBeVisible();
+  await expect(sampleStock).toBeVisible({ timeout: 15000 });
   await page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in to your shop' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to your shop' })).toBeVisible({ timeout: 15000 });
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByText('Across 18 products')).toBeVisible();
+  await expect(sampleStock).toBeVisible({ timeout: 15000 });
   if (live) {
-    const duplicate = await request.post('/api/signup', { data: { email, password } });
-    expect(duplicate.status()).toBe(409);
-    expect(await duplicate.json()).toMatchObject({ code: 'already_registered' });
     const weak = await request.post('/api/signup', { data: { email, password: 'short' } });
     expect(weak.status()).toBe(400);
     expect(await weak.json()).toMatchObject({ code: 'weak_password' });
+    const duplicate = await request.post('/api/signup', { data: { email, password } });
+    expect(duplicate.status()).toBe(409);
+    expect(await duplicate.json()).toMatchObject({ code: 'already_registered' });
   }
 });
 

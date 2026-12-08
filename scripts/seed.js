@@ -9,7 +9,6 @@ if (!url || !secret) {
 }
 const client = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 const email = 'demo@shelfsense.app';
-const password = 'demo1234';
 
 function unwrap({ data, error }) {
   if (error) throw error;
@@ -24,8 +23,15 @@ async function findDemo() {
   }
 }
 
-const existing = await findDemo();
-const user = existing || unwrap(await client.auth.admin.createUser({ email, password, email_confirm: true })).user;
+let user = await findDemo();
+const existing = Boolean(user);
+if (!user) {
+  const password = process.env.SUPABASE_DEMO_PASSWORD;
+  if (!password || password.length < 8) {
+    throw new Error('Set SUPABASE_DEMO_PASSWORD to a private password of at least 8 characters before creating the Supabase demo account.');
+  }
+  user = unwrap(await client.auth.admin.createUser({ email, password, email_confirm: true })).user;
+}
 const owner_id = user.id;
 function fixtureId(key) {
   const hash = createHash('sha256').update(`${owner_id}:${key}`).digest('hex');

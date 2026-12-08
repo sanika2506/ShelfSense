@@ -12,7 +12,7 @@ Build a deployed, working web app that helps small retailers cut expiry waste an
 ## 2. Scope
 
 ### Must have (MVP)
-1. Auth (Supabase email login) and a demo account.
+1. Supabase email login and an account-free browser demo.
 2. Products and batch entry (qty, cost, price, expiry).
 3. Sales logging by form and by **voice**.
 4. Expiry risk score (red, amber, green) and discount suggestion.
@@ -148,7 +148,7 @@ Today is Tuesday 8 Dec and the submission window is short, so work in timed bloc
 - 30 days of sales with weekend peaks.
 - 6 to 8 batches, 3 of them near expiry to trigger the red state.
 - Events: one upcoming festival plus a monsoon or summer season.
-- Demo user: `demo@shelfsense.app` / `demo1234`.
+- The browser demo uses sample data without an account. Optional Supabase demo accounts get their credentials from the local environment.
 
 ## 9. Testing Checklist
 - [ ] Voice works in Chrome on Android and desktop. The fallback form appears elsewhere.

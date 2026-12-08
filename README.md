@@ -1,6 +1,8 @@
 # ShelfSense
 
-ShelfSense helps small retailers prevent stockouts and reduce losses from expired inventory. It was built for the Campus & Industries challenge in the small retail and inventory vertical.
+ShelfSense is an **Industries** submission for the Campus & Industries challenge. It helps small retailers prevent stockouts and reduce losses from expired inventory.
+
+The app is designed for a kirana shop owner who receives milk, bread, and snacks in batches and records sales while serving customers. The owner needs to know which stock to sell first and what to reorder without reconciling several notebooks. ShelfSense tracks stock by batch, records sales by hand or voice, and turns sales, expiry dates, and demand signals into markdown and reorder suggestions.
 
 [Explore ShelfSense](https://shelf-sense-bgty.vercel.app/) · [Open the live demo](https://shelf-sense-bgty.vercel.app/app?demo=1)
 
@@ -44,6 +46,8 @@ The production build includes a web app manifest and a service worker. Demo work
 **Email verification is intentionally bypassed for demo signup.** The browser posts to `/api/signup`. The Vercel function validates the email and password, enforces five attempts per IP in an hour through an atomic database function, and creates a confirmed user. The browser then signs in with the same credentials, lands in `/app`, and keeps the session across reloads. Password reset has its own mail flow.
 
 The starter-shop RPC uses the signed-in owner's identity and loads 18 products, eight batches, and 30 days of sample sales on the first visit to an empty shop. **Start fresh** removes the starter records and **Reset sample data** restores them. User-created products, sales, and stock stay associated with the shop. The anonymous demo continues to store its own data in the browser.
+
+For optional Supabase fixtures, run `npm run seed` with the Supabase URL and server key in your local environment. If the demo account needs to be created, set `SUPABASE_DEMO_PASSWORD` privately before running the command. The seed command preserves the password of an existing account.
 
 An optional Turnstile hook turns on when `TURNSTILE_SECRET_KEY` is present. Set the matching public `VITE_TURNSTILE_SITE_KEY` and restrict the widget to your site. The app sends a token for the `signup` action and the server checks the token and hostname.
 

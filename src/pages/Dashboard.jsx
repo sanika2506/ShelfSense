@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import {
   Boxes,
   CalendarDays,
@@ -8,7 +8,8 @@ import {
   Plus,
   Undo2,
 } from 'lucide-react';
-import { addDays, dateKey, money, shortDate } from '../lib/dates.js';
+import { money, shortDate } from '../lib/dates.js';
+import { dailyRevenueSeries } from '../lib/salesSummary.js';
 import ActionCard from '../components/ActionCard.jsx';
 import Onboarding from '../components/Onboarding.jsx';
 import RiskTrace from '../components/RiskTrace.jsx';
@@ -25,9 +26,8 @@ export default function Dashboard({ data, risks, reorders, today, onMarkdown, sh
     .filter((batch) => batch.expiry_date >= today)
     .reduce((sum, batch) => sum + batch.qty, 0);
   const lowStock = reorders.filter((item) => item.qty > 0).length;
-  const revenue = data.sales
-    .filter((sale) => dateKey(sale.sold_at) >= addDays(today, -7) && dateKey(sale.sold_at) < today)
-    .reduce((sum, sale) => sum + Number(sale.total), 0);
+  const salesSeries = useMemo(() => dailyRevenueSeries(data.sales, today), [data.sales, today]);
+  const revenue = salesSeries.reduce((sum, day) => sum + day.revenue, 0);
   const stats = [
     {
       label: 'Sellable units',
@@ -108,7 +108,7 @@ export default function Dashboard({ data, risks, reorders, today, onMarkdown, sh
               </div>
             }
           >
-            <SalesChart sales={data.sales} today={today} />
+            <SalesChart series={salesSeries} />
           </Suspense>
         </section>
         <section className="panel watch-panel">

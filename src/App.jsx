@@ -4,13 +4,14 @@ import { Navbar, Topbar, views } from './components/Navbar.jsx';
 import { Button, Empty, Message } from './components/UI.jsx';
 import MarkdownDialog from './components/MarkdownDialog.jsx';
 import SpecularButton from './components/SpecularButton.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 import useShop from './hooks/useShop.js';
 import useShopForecast from './hooks/useShopForecast.js';
 import { recoveryCallback, supabase } from './lib/supabase.js';
 import { unwrap } from './lib/store.js';
 
 const pageByRoute = {
-  dashboard: lazy(() => import('./pages/Dashboard.jsx')),
+  dashboard: Dashboard,
   inventory: lazy(() => import('./pages/Inventory.jsx')),
   sales: lazy(() => import('./pages/Sales.jsx')),
   reorders: lazy(() => import('./pages/Reorders.jsx')),

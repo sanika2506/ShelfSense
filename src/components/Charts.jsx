@@ -1,13 +1,7 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { addDays, dateKey, money, shortDate } from '../lib/dates.js';
+import { money, shortDate } from '../lib/dates.js';
 
-export default function SalesChart({ sales, today }) {
-  const series = Array.from({ length: 7 }, (_, i) => ({ date: addDays(today, i - 7), revenue: 0 }));
-  const byDate = new Map(series.map((point) => [point.date, point]));
-  for (const sale of sales) {
-    const point = byDate.get(dateKey(sale.sold_at));
-    if (point) point.revenue += Number(sale.total);
-  }
+export default function SalesChart({ series }) {
   return (
     <div>
       <div className="chart" role="group" aria-label="Revenue over the last seven complete days">

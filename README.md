@@ -69,7 +69,7 @@ npx playwright install chromium
 npm test
 ```
 
-The release passed 25 Node tests and 12 Playwright tests. Coverage includes shop isolation and atomic sales, signup and session persistence, a reviewed voice sale, keyboard navigation at 320px, axe checks, and the planning tools after the browser loses its network connection. Lint and the Vite production build passed. [Testing instructions](TESTING.md)
+The release passed 26 Node tests and 12 Playwright tests. Coverage includes shop isolation and atomic sales, signup and session persistence, a reviewed voice sale, keyboard navigation at 320px, axe checks, and the planning tools after the browser loses its network connection. Lint and the Vite production build passed. [Testing instructions](TESTING.md)
 
 ## Interface and motion
 

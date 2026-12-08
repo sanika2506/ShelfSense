@@ -3,7 +3,23 @@ import test from 'node:test';
 import { batchRisks } from '../src/lib/risk.js';
 import { dailyRates, reorderSuggestions } from '../src/lib/forecast.js';
 import { shopHealth } from '../src/lib/shopHealth.js';
+import { dailyRevenueSeries } from '../src/lib/salesSummary.js';
 import { isShopDate, validateInventoryRow, validSaleItems } from '../src/lib/shopInput.js';
+
+test('daily revenue counts seven complete dates in shop time', () => {
+  const totals = dailyRevenueSeries(
+    [
+      { sold_at: '2026-11-30T18:29:00Z', total: 100 },
+      { sold_at: '2026-11-30T18:30:00Z', total: '50.25' },
+      { sold_at: '2026-12-07T18:00:00Z', total: 29.75 },
+      { sold_at: '2026-12-07T18:30:00Z', total: 100 },
+    ],
+    '2026-12-08',
+  );
+  assert.equal(totals.length, 7);
+  assert.deepEqual(totals[0], { date: '2026-12-01', revenue: 50.25 });
+  assert.deepEqual(totals.at(-1), { date: '2026-12-07', revenue: 29.75 });
+});
 
 test('forecast weights complete weekend days and skips invalid or out-of-window records', () => {
   const today = '2026-12-08';

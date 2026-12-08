@@ -10,9 +10,9 @@ import Reorders from './pages/Reorders.jsx';
 import Events from './pages/Events.jsx';
 import Settings from './pages/Settings.jsx';
 import Login from './pages/Login.jsx';
-import { supabase } from './lib/supabase.js';
+import { recoveryCallback, supabase } from './lib/supabase.js';
 import { dateKey } from './lib/dates.js';
-import { demoWeather } from './lib/demo.js';
+import { createDemo, demoWeather } from './lib/demo.js';
 import { dailyRates, reorderSuggestions } from './lib/forecast.js';
 import { batchRisks } from './lib/risk.js';
 import { fetchWeather } from './lib/weather.js';
@@ -40,6 +40,7 @@ export default function App() {
   const route = slug === 'login' || views.some((view) => view.route === slug) ? slug : 'dashboard';
   const forceDemo = new URLSearchParams(window.location.search).get('demo') === '1';
   const [auth, setAuth] = useState({ ready: !supabase || forceDemo, user: null });
+  const [recovering, setRecovering] = useState(recoveryCallback && !forceDemo);
   const [demoData, setDemoData] = useState(readDemo);
   const [shop, setShop] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -53,6 +54,8 @@ export default function App() {
   const currentUser = useRef(userId);
   currentUser.current = userId;
   const data = user ? (shop?.ownerId === userId ? shop.data : null) : demoData;
+  const reviewingExpiry = route === 'inventory' && new URLSearchParams(search).get('filter') === 'attention';
+  const expiryReviewed = data?.onboarding?.expiry_reviewed;
   const latitude = data?.settings.latitude;
   const longitude = data?.settings.longitude;
   const sampleWeather = data?.settings.sample_weather;
@@ -63,7 +66,8 @@ export default function App() {
 
   useEffect(() => {
     if (!supabase || forceDemo) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       setAuth({ ready: true, user: session?.user || null });
     });
     return () => subscription.unsubscribe();
@@ -79,7 +83,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || recovering) return;
     let active = true;
     setLoadError('');
     readShop(supabase).then((data) => {
@@ -88,7 +92,21 @@ export default function App() {
       if (active) setLoadError(error.message);
     });
     return () => { active = false; };
-  }, [userId, refresh]);
+  }, [userId, refresh, recovering]);
+
+  useEffect(() => {
+    if (recovering && userId) window.history.replaceState(null, '', '/app?reset=1');
+  }, [recovering, userId]);
+
+  useEffect(() => {
+    if (!userId || recovering || !reviewingExpiry || expiryReviewed !== false) return;
+    let active = true;
+    supabase.rpc('setup_shop', { p_action: 'review_expiry' }).then(({ data, error }) => {
+      if (!error && active) setShop((current) => current?.ownerId === userId
+        ? { ...current, data: { ...current.data, onboarding: data } } : current);
+    });
+    return () => { active = false; };
+  }, [userId, reviewingExpiry, expiryReviewed, recovering]);
 
   useEffect(() => {
     if (!auth.ready || latitude === undefined || longitude === undefined || sampleWeather) return;
@@ -181,14 +199,35 @@ export default function App() {
     location.hash = '/login';
   }
 
+  async function shopAction(action) {
+    if (!userId) {
+      if (action === 'reset_samples') setDemoData(await changeDemo((data) => Object.assign(data, createDemo())));
+    } else {
+      const latest = await readShop(supabase, action);
+      if (currentUser.current !== userId) return;
+      setShop({ ownerId: userId, data: latest });
+    }
+    if (action === 'reset_samples') setToast('Sample data refreshed.');
+    if (action === 'start_fresh') setToast('Sample data removed.');
+  }
+
+  function enterShop(message) {
+    setRecovering(false);
+    window.history.replaceState(null, '', '/app');
+    window.dispatchEvent(new Event('hashchange'));
+    if (message) setToast(message);
+  }
+
   if (!auth.ready) return <main className="loading-screen" role="status">Opening ShelfSense…</main>;
-  if (route === 'login' && !user) return <Login />;
+  if (recovering || (route === 'login' && !user)) {
+    return <Login onAccess={enterShop} recovery={recovering} hasRecoverySession={Boolean(user)} />;
+  }
   const activeRoute = route === 'login' ? 'dashboard' : route;
   const Page = pageByRoute[activeRoute];
   const pageProps = {
     data, today, risks, reorders, params: new URLSearchParams(search), suggestions: reorders, weatherStatus,
     events: data?.events, settings: data?.settings, demo: !user, user,
-    onMarkdown: setMarkdown, save, remove, record, saveSettings, signOut,
+    onMarkdown: setMarkdown, save, remove, record, saveSettings, signOut, shopAction,
   };
 
   return <div className="app-shell">

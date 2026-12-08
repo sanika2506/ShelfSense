@@ -65,7 +65,11 @@ export default function Inventory({ data, risks, today, params, save, remove, on
   const [tab, setTab] = useState('batches');
   const [query, setQuery] = useState('');
   const [attention, setAttention] = useState(params.get('filter') === 'attention');
-  const [editor, setEditor] = useState(() => params.get('new') === 'batch' ? { table: data.products.length ? 'batches' : 'products' } : null);
+  const [editor, setEditor] = useState(() => {
+    const requested = params.get('new');
+    if (requested === 'product' || (requested === 'batch' && !data.products.length)) return { table: 'products' };
+    return requested === 'batch' ? { table: 'batches' } : null;
+  });
   const [deletion, setDeletion] = useState(null);
   const [scan, setScan] = useState(false);
   const closeScan = useCallback(() => setScan(false), []);

@@ -116,6 +116,13 @@ strong { font-weight: 650; }
 .stat-card { padding: 13px 14px; min-width: 0; }
 .stat-card, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; box-shadow: 0 1px 2px #233e2109; }
 .stat-card > div { display: flex; align-items: center; gap: 9px; }
+.onboarding-panel { margin-bottom: 18px; }
+.onboarding-choices, .onboarding-list { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 0 20px 16px; }
+.onboarding-list { margin: 0; list-style: none; }
+.onboarding-list a, .onboarding-list li > span { display: flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; color: var(--green); }
+.onboarding-list a:hover { background: #edf4ea; }
+.onboarding-list li > span { background: #eef5e9; }
+.settings-reset { margin-top: 10px; }
 .stat-card h2 { font-size: 12px; color: #526257; font-weight: 630; }
 .stat-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; }
 .stat-icon.green { background: #e9f3e7; color: #356b47; }

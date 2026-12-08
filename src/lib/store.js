@@ -120,7 +120,10 @@ async function readAll(query) {
   }
 }
 
-export async function readShop(client) {
+export async function readShop(client, action = 'initialize') {
+  const setup = await client.rpc('setup_shop', { p_action: action });
+  const onboarding = action === 'initialize' && setup.error?.code === 'PGRST202'
+    ? null : unwrap(setup);
   const salesSince = addDays(dateKey(), -30);
   const [products, batches, sales, events, actions, settings] = await Promise.all([
     readAll(client.from('products').select().order('name').order('id')),
@@ -130,5 +133,5 @@ export async function readShop(client) {
     readAll(client.from('actions').select().order('created_at', { ascending: false }).order('id')),
     client.from('shop_settings').select().maybeSingle().then(unwrap),
   ]);
-  return { products, batches, sales, events, actions, settings: settings || defaultSettings };
+  return { products, batches, sales, events, actions, settings: settings || defaultSettings, onboarding };
 }

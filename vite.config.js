@@ -2,9 +2,11 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { assertBrowserEnvironment, protectClientOutput } from './scripts/client-secret-check.js';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  assertBrowserEnvironment(env);
   const url = env.VITE_SUPABASE_URL || env.SUPABASE_URL || '';
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_PUBLISHABLE_KEY || '';
   if (key && !key.startsWith('sb_publishable_')) {
@@ -36,6 +38,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
       }),
+      protectClientOutput(env),
     ],
   };
 });

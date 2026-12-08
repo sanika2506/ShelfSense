@@ -1,34 +1,92 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, Boxes, ChartNoAxesCombined, Mic, Sprout } from 'lucide-react';
 import { Brand } from '../components/Navbar.jsx';
+import SignupCaptcha from '../components/SignupCaptcha.jsx';
 import { Button, Message } from '../components/UI.jsx';
 import { supabase } from '../lib/supabase.js';
 import { unwrap } from '../lib/store.js';
 import { demoUrl } from '../lib/entry.js';
 
-export default function Login() {
-  const [signup, setSignup] = useState(false);
+const captchaSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const titles = {
+  login: 'Sign in to your shop', signup: 'Create your account',
+  forgot: 'Reset your password', recovery: 'Choose a new password',
+};
+const submit = { login: 'Sign in', signup: 'Create account', forgot: 'Send reset link', recovery: 'Update password' };
+
+async function createAccount(email, password, captchaToken) {
+  const response = await fetch('/api/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, captchaToken }),
+    signal: AbortSignal.timeout(12000),
+  });
+  const result = await response.json().catch(() => null);
+  if (response.status !== 201 || result?.ok !== true) {
+    throw new Error(result?.error || 'Instant sign-up is unavailable. Try again shortly or open the demo.');
+  }
+}
+
+export default function Login({ onAccess, recovery = false, hasRecoverySession = false }) {
+  const [formMode, setFormMode] = useState(recovery && !hasRecoverySession ? 'forgot' : 'login');
+  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const pending = useRef(false);
+  const mode = recovery && hasRecoverySession ? 'recovery' : formMode;
+  const signup = mode === 'signup';
+  const forgot = mode === 'forgot';
+
+  function selectMode(next, message = '') {
+    setFormMode(next);
+    setError(message);
+    setNotice('');
+    setCaptchaToken('');
+  }
+
   async function authenticate(event) {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase || pending.current) return;
+    const form = new FormData(event.currentTarget);
+    const address = email.trim().toLowerCase();
+    const password = form.get('password');
+    let created = false;
+    pending.current = true;
     setBusy(true);
     setError('');
     setNotice('');
-    const form = new FormData(event.currentTarget);
-    const email = form.get('email').trim();
-    const password = form.get('password');
     try {
-      const result = signup ? unwrap(await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: window.location.origin },
-      })) : unwrap(await supabase.auth.signInWithPassword({ email, password }));
-      if (result.session) location.hash = '/dashboard';
-      else setNotice('Check your email for the confirmation link.');
-    } catch (error) {
-      setError(error.message);
+      if (forgot) {
+        const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: window.location.origin });
+        // A reset request does not disclose which addresses have an account.
+        if (error?.status >= 500 || error?.status === 429) throw error;
+        setNotice('If this email has an account, a password reset link will arrive shortly.');
+        return;
+      }
+      if (mode === 'recovery') {
+        unwrap(await supabase.auth.updateUser({ password }));
+        onAccess('Password updated.');
+        return;
+      }
+      if (signup) {
+        await createAccount(address, password, captchaToken);
+        created = true;
+      }
+      const result = unwrap(await supabase.auth.signInWithPassword({ email: address, password }));
+      if (!result.session) throw new Error('Could not start your session. Please sign in again.');
+      onAccess(signup ? 'Welcome to ShelfSense!' : '');
+    } catch (failure) {
+      if (created) selectMode('login', 'Your account was created. Sign in with the same password to continue.');
+      else setError(failure.name === 'TimeoutError' ? 'The request timed out. Please try again.' : failure.message);
+      if (signup && captchaSiteKey) {
+        setCaptchaToken('');
+        setCaptchaAttempt((number) => number + 1);
+      }
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
@@ -45,19 +103,31 @@ export default function Login() {
     </section>
     <section className="login-form-panel">
       <div className="login-form-wrap">
-        <h2>{signup ? 'Create your account' : 'Sign in to your shop'}</h2>
-        <p>Use your email to access your inventory and sales.</p>
+        <h2>{titles[mode]}</h2>
+        <p>{forgot ? 'Enter the email address for your shop.' : mode === 'recovery'
+          ? 'Use at least eight characters for your new password.' : 'Use your email to access your inventory and sales.'}</p>
         {!supabase && <Message kind="notice">Email sign-in needs a configured Supabase project. The interactive demo is ready to use.</Message>}
         <form className="edit-form" onSubmit={authenticate}>
-          <label>Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email" required /></label>
-          <label>Password<input name="password" type="password" minLength={6} autoComplete={signup ? 'new-password' : 'current-password'} required /></label>
+          {mode !== 'recovery' && <label>Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email"
+            value={email} onChange={(event) => setEmail(event.target.value)} required /></label>}
+          {!forgot && <label key={mode}>{mode === 'recovery' ? 'New password' : 'Password'}
+            <input name="password" type="password" minLength={mode === 'login' ? undefined : 8}
+              maxLength={mode === 'login' ? undefined : 72} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              aria-describedby={signup ? 'signup-password-hint' : undefined} required /></label>}
+          {signup && <small id="signup-password-hint" className="muted">At least 8 characters</small>}
+          {signup && captchaSiteKey && <SignupCaptcha key={captchaAttempt} siteKey={captchaSiteKey} onToken={setCaptchaToken} onError={setError} />}
           <Message>{error}</Message><Message kind="success">{notice}</Message>
-          <Button type="submit" disabled={busy || !supabase}>{busy ? 'Connecting…' : signup ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></Button>
+          <Button type="submit" disabled={busy || !supabase || Boolean(signup && captchaSiteKey && !captchaToken)}>
+            {busy ? 'Working…' : submit[mode]} <ArrowRight size={17} />
+          </Button>
         </form>
-        {supabase && <button type="button" className="text-link" disabled={busy} onClick={() => { setSignup(!signup); setError(''); setNotice(''); }}>
-          {signup ? 'I already have an account' : 'Create an account'}
-        </button>}
-        <div className="login-demo"><a className="button secondary" href={demoUrl}>Open the demo <ArrowRight size={17} /></a></div>
+        {supabase && mode === 'login' && <>
+          <button type="button" className="text-link" disabled={busy} onClick={() => selectMode('signup')}>Create an account</button>
+          <button type="button" className="text-link" disabled={busy} onClick={() => selectMode('forgot')}>Forgot password?</button>
+        </>}
+        {(signup || forgot) && <button type="button" className="text-link" disabled={busy}
+          onClick={() => selectMode('login')}>Back to sign in</button>}
+        <div className="login-demo"><a className="button secondary" href={demoUrl}>Try the demo <ArrowRight size={17} /></a></div>
       </div>
     </section>
   </main>;

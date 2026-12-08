@@ -35,16 +35,28 @@ The production build includes a web app manifest and a service worker. Demo work
 4. Go to **Reorders** and expand **Why this amount?** on Besan Ladoo or Lemon Soda. The demo uses rolling sample Diwali dates and sample hot weather to show both demand signals from a fresh browser.
 5. Add or edit an event to see how the suggested order changes. Enter a shop location in **Settings** to use live weather.
 
-## Supabase setup
+## Supabase setup and instant signup
 
-1. Run [supabase/schema.sql](supabase/schema.sql) in the Supabase project's SQL Editor. The schema enables row-level security and installs two authenticated functions for stock deduction and markdowns.
-2. Copy [.env.example](.env.example) to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. An existing `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` pair also works for a local build.
-3. Enable email and password auth. Set the Auth Site URL to your deployed origin and include your local origin in the redirect URL allowlist for local signup.
-4. For the shared hosted demo, set `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY` in your local shell and run `npm run seed`. This creates the confirmed demo login `demo@shelfsense.app` / `demo1234` and imports sample records. The seed script preserves existing fixtures and account credentials on rerun. Keep the admin key out of Git and out of Vercel's frontend configuration.
+1. Apply [supabase/schema.sql](supabase/schema.sql) on fresh databases, then apply [supabase/signup.sql](supabase/signup.sql). For an existing ShelfSense database, apply only the additive signup migration. It creates private rate-limit and onboarding tables plus scoped functions. Existing inventory policies stay in place.
+2. Enable email/password authentication and use your deployed origin in Auth URL Configuration so password reset links return to the app. Set a mail provider for real password reset delivery. Supabase’s built-in test mailer limits who can receive messages.
+3. Copy [.env.example](.env.example) and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. The older non-prefixed URL and publishable-key pair also works for a local build.
+4. Set `SUPABASE_SERVICE_ROLE_KEY` as a **production-only sensitive server variable** on Vercel. The signup function uses `SUPABASE_URL` or the same `VITE_SUPABASE_URL` as the browser. Keep the privileged key out of every `VITE_*` variable, browser module, and Git commit. The Vite build rejects privileged credentials in client output.
+
+**Email verification is intentionally bypassed for demo signup.** The browser posts to `/api/signup`. The Vercel function validates the email and password, enforces five attempts per IP in an hour through an atomic database function, and creates a confirmed user. The browser then signs in with the same credentials, lands in `/app`, and keeps the session across reloads. Password reset has its own mail flow.
+
+The starter-shop RPC uses the signed-in owner's identity and loads 18 products, eight batches, and 30 days of sample sales on the first visit to an empty shop. **Start fresh** removes the starter records and **Reset sample data** restores them. User-created products, sales, and stock stay associated with the shop. The anonymous demo continues to store its own data in the browser.
+
+An optional Turnstile hook turns on when `TURNSTILE_SECRET_KEY` is present. Set the matching public `VITE_TURNSTILE_SITE_KEY` and restrict the widget to your site. The app sends a token for the `signup` action and the server checks the token and hostname.
+
+To re-enable account email verification, set `SIGNUP_REQUIRE_EMAIL_CONFIRMATION=true` to stop instant account creation, enable confirmations in Supabase Auth, and set `enable_confirmations = true` in [supabase/config.toml](supabase/config.toml) before pushing that config. Switch sign-up to the standard Supabase `signUp` confirmation flow and configure a mail provider before accepting public registrations. Existing confirmed accounts can still sign in. Do not point registration back at the privileged endpoint in that configuration.
 
 ## Deploy to Vercel
 
-Import the GitHub repository into Vercel with the Vite preset and deploy `main`. Set the two browser-safe `VITE_SUPABASE_*` variables for production email auth. The build command is `npm run build` and the output directory is `dist`. The browser demo also works on a deployment with no frontend environment variables.
+Import the GitHub repository into Vercel with the Vite preset and deploy `main`. Set the signup and browser variables above before deployment. The build command is `npm run build` and the output directory is `dist`. Use `vercel dev` to exercise the server signup endpoint locally. The browser demo works with Vite alone.
+
+## Signup tests
+
+Run `npm test` for endpoint and Postgres isolation checks. Install the Playwright Chromium browser and run `npm run test:e2e` for the browser signup and session tests. The default browser test uses isolated auth and inventory fixtures. Set `SHELFSENSE_E2E_URL` to a deployed test environment to exercise its real signup path. That test creates a disposable account with a random address. Set `PLAYWRIGHT_EXECUTABLE_PATH` to use a Chromium browser already installed on your machine.
 
 ## How it works
 

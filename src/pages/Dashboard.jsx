@@ -2,11 +2,12 @@ import { lazy, Suspense } from 'react';
 import { Boxes, CalendarDays, ChartNoAxesCombined, CircleAlert, IndianRupee, Plus, Undo2 } from 'lucide-react';
 import { addDays, dateKey, money, shortDate } from '../lib/dates.js';
 import ActionCard from '../components/ActionCard.jsx';
+import Onboarding from '../components/Onboarding.jsx';
 import { Empty, PageHeader, PanelHeader, RiskBadge, TextLink } from '../components/UI.jsx';
 
 const SalesChart = lazy(() => import('../components/Charts.jsx'));
 
-export default function Dashboard({ data, risks, reorders, today, onMarkdown }) {
+export default function Dashboard({ data, risks, reorders, today, onMarkdown, shopAction }) {
   const atRisk = risks.filter((batch) => batch.level !== 'green');
   const priority = atRisk.filter((batch) => batch.days >= 0 && batch.discount > batch.discount_pct)
     .sort((a, b) => b.atRisk * b.cost - a.atRisk * a.cost)[0];
@@ -25,6 +26,7 @@ export default function Dashboard({ data, risks, reorders, today, onMarkdown }) 
     <PageHeader label="SHOP OVERVIEW" title="Inventory overview" description="Catch expiry risks and plan what to restock."
       actions={<><span className="date-chip"><CalendarDays size={16} /> {shortDate(today)}</span>
         <a className="button primary" href="#/inventory?new=batch"><Plus size={18} /> Add batch</a></>} />
+    <Onboarding setup={data.onboarding} onAction={shopAction} />
     <ActionCard batch={priority} stocked={data.batches.length > 0} onMarkdown={onMarkdown} />
     <div className="stats-grid">
       {stats.map(({ label, value, detail, icon: Icon, tone }) => <section className="stat-card" key={label}>

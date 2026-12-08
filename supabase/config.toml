@@ -1,0 +1,4 @@
+project_id = "shelfsense"
+
+[auth.email]
+enable_confirmations = false

@@ -1,0 +1,59 @@
+# ShelfSense
+
+ShelfSense helps small retailers prevent stockouts and reduce losses from expired inventory. It was built for the Campus & Industries challenge in the small retail and inventory vertical.
+
+![ShelfSense overview showing the daily markdown, sales chart, and expiry watchlist](screenshots/dashboard.jpg)
+
+[Reorder forecasts](screenshots/reorders.jpg) · [Mobile overview](screenshots/mobile.jpg)
+
+## Run locally
+
+Use Node.js 22.12 or later.
+
+```sh
+npm ci
+npm run dev
+```
+
+The app opens on a seeded demo with 18 products, 8 batches, and 30 days of sales. Demo changes stay in your browser. Click **Sign in to your shop** to use a connected Supabase account.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+The production build includes a web app manifest and a service worker. Demo workflows can run offline after the app has loaded and cached its assets. Account data, live weather, and browser-managed speech recognition can require an internet connection.
+
+## Demo walkthrough
+
+1. Open **Overview** to see stock at risk, the shop health score, and the daily markdown recommendation.
+2. Go to **Sales → Voice entry** and say or type “sold two milk one bread”. Review the two matched rows and confirm. The oldest sellable milk and bread batches each decrement.
+3. Open the suggested markdown and use the slider to see the new unit price and the break-even discount before applying it. Future sales from that batch use the discounted price.
+4. Go to **Reorders** and expand **Why this amount?** on Besan Ladoo or Lemon Soda. The demo uses rolling sample Diwali dates and sample hot weather to show both demand signals from a fresh browser.
+5. Add or edit an event to see how the suggested order changes. Enter a shop location in **Settings** to use live weather.
+
+## Supabase setup
+
+1. Run [supabase/schema.sql](supabase/schema.sql) in the Supabase project's SQL Editor. The schema enables row-level security and installs two authenticated functions for stock deduction and markdowns.
+2. Copy [.env.example](.env.example) to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. An existing `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` pair also works for a local build.
+3. Enable email and password auth. Set the Auth Site URL to your deployed origin and include your local origin in the redirect URL allowlist for local signup.
+4. For the shared hosted demo, set `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY` in your local shell and run `npm run seed`. This creates the confirmed demo login `demo@shelfsense.app` / `demo1234` and imports sample records. The seed script preserves existing fixtures and account credentials on rerun. Keep the admin key out of Git and out of Vercel's frontend configuration.
+
+## Deploy to Vercel
+
+Import the GitHub repository into Vercel with the Vite preset and deploy `main`. Set the two browser-safe `VITE_SUPABASE_*` variables for production email auth. The build command is `npm run build` and the output directory is `dist`. The browser demo also works on a deployment with no frontend environment variables.
+
+## How it works
+
+| Area | Approach |
+| --- | --- |
+| Inventory | Products have voice aliases, lead times, and optional barcodes. Batches keep their own quantity, cost, price, and expiry. Find items by typing or scanning a barcode where the browser supports `BarcodeDetector`. |
+| Sales | Record sales manually or review a transcript from Web Speech in `en-IN`. The database skips expired batches and deducts stock by earliest expiry, then by receipt date. A sale with insufficient stock rolls back in full. Reusing a request ID safely retries the same sale. |
+| Expiry | The forecast weights weekend days at 1.25× across the last 14 complete days. Demand is allocated to batches in expiry order. Risk is red above 50%, amber from 20% to 50%, and green below 20%. The suggested markdown is half the share of stock at risk, capped at 40%. |
+| Reorders | The forecast multiplies the base rate by applicable event and weather signals, then covers lead time plus two safety days and subtracts sellable stock. Overlapping events use the largest factor up to 3×. Weather data is cached for three hours and falls back to a neutral multiplier. |
+| Dashboard | Shows seven complete days of revenue and projected stock cost at risk. The health score starts at 100 and assigns equal weight to projected unit waste and the share of products with measured demand that need reordering. |
+
+The frontend uses React, Vite, Tailwind CSS, Recharts, and Lucide Icons. Supabase provides Postgres and email authentication. Open-Meteo supplies the weather forecast.
+
+The app assumes one shop per account, with INR and India Standard Time for sales and expiry. It estimates demand with sales history and category rules. Cost at risk is a projection. Verified waste avoided and stockouts prevented would require tracking subsequent sales, write-offs, and replenishment outcomes.

@@ -1,0 +1,65 @@
+@property --shine-x { syntax: '<percentage>'; inherits: false; initial-value: 14%; }
+@property --shine-y { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+:where(.specular-button) {
+  position: relative;
+  border-radius: 6px;
+  --specular-edge: #487355;
+  --specular-halo: rgb(130 190 146 / 22%);
+}
+
+.specular-button:is(.primary, .toast button) {
+  --specular-edge: #e2ffda;
+  --specular-halo: rgb(205 255 186 / 25%);
+}
+
+.specular-button::before,
+.specular-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  --shine-x: var(--specular-x, 14%);
+  --shine-y: var(--specular-y, 0%);
+}
+
+.specular-button::before {
+  background: radial-gradient(ellipse 46% 120% at var(--shine-x) var(--shine-y), var(--specular-halo), transparent 78%);
+  opacity: .2;
+}
+
+.specular-button::after {
+  padding: 1px;
+  background:
+    radial-gradient(ellipse 36% 95% at var(--shine-x) var(--shine-y), var(--specular-edge), transparent 78%),
+    radial-gradient(ellipse 26% 68% at calc(100% - var(--shine-x)) calc(100% - var(--shine-y)), var(--specular-halo), transparent 78%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: .32;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .specular-button::before, .specular-button::after {
+    transition: opacity 160ms ease-out, --shine-x 90ms ease-out, --shine-y 90ms ease-out;
+  }
+}
+
+.specular-button:is(:focus-visible, :active)::before { opacity: .72; }
+.specular-button:is(:focus-visible, :active)::after { opacity: 1; }
+
+@media (hover: hover) {
+  .specular-button:hover::before { opacity: .72; }
+  .specular-button:hover::after { opacity: 1; }
+}
+
+.specular-button:is(:disabled, [aria-disabled="true"])::before,
+.specular-button:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }
+
+@supports not (mask-composite: exclude) {
+  .specular-button::after { display: none; }
+}
+
+@media (forced-colors: active) {
+  .specular-button::before, .specular-button::after { display: none; }
+}

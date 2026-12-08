@@ -1,5 +1,6 @@
 import { CalendarDays, CloudSun, Info, TrendingUp } from 'lucide-react';
 import { Empty, PageHeader, PanelHeader, TextLink } from '../components/UI.jsx';
+import SpecularButton from '../components/SpecularButton.jsx';
 
 export default function Reorders({ suggestions, weatherStatus }) {
   const suggestedCount = suggestions.filter((item) => item.qty > 0).length;
@@ -24,7 +25,7 @@ export default function Reorders({ suggestions, weatherStatus }) {
             {item.weather.multiplier > 1 && <span className="boost weather"><CloudSun size={15} /> {item.weather.label} ×{item.weather.multiplier.toFixed(1)}</span>}
           </div>
             <details className="why">
-              <summary><Info size={14} /> Why this amount?</summary>
+              <SpecularButton as="summary"><Info size={14} /> Why this amount?</SpecularButton>
               <p>{item.base.toFixed(2)} base units/day × {item.event.multiplier.toFixed(2)} event × {item.weather.multiplier.toFixed(2)} weather
                 × {item.days} days − {item.stock} in stock. Positive results are rounded up.</p>
             </details>

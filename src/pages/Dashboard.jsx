@@ -3,7 +3,7 @@ import { Boxes, CalendarDays, ChartNoAxesCombined, CircleAlert, IndianRupee, Plu
 import { addDays, dateKey, money, shortDate } from '../lib/dates.js';
 import ActionCard from '../components/ActionCard.jsx';
 import Onboarding from '../components/Onboarding.jsx';
-import { Empty, PageHeader, PanelHeader, RiskBadge, TextLink } from '../components/UI.jsx';
+import { Button, Empty, PageHeader, PanelHeader, RiskBadge, TextLink } from '../components/UI.jsx';
 
 const SalesChart = lazy(() => import('../components/Charts.jsx'));
 
@@ -25,7 +25,7 @@ export default function Dashboard({ data, risks, reorders, today, onMarkdown, sh
   return <>
     <PageHeader label="SHOP OVERVIEW" title="Inventory overview" description="Catch expiry risks and plan what to restock."
       actions={<><span className="date-chip"><CalendarDays size={16} /> {shortDate(today)}</span>
-        <a className="button primary" href="#/inventory?new=batch"><Plus size={18} /> Add batch</a></>} />
+        <Button href="#/inventory?new=batch"><Plus size={18} /> Add batch</Button></>} />
     <Onboarding setup={data.onboarding} onAction={shopAction} />
     <ActionCard batch={priority} stocked={data.batches.length > 0} onMarkdown={onMarkdown} />
     <div className="stats-grid">

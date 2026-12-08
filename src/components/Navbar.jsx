@@ -1,6 +1,8 @@
 import { Activity, ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronDown, LayoutDashboard,
   LogIn, Mic, Package, ReceiptText, Settings, Sprout } from 'lucide-react';
 import { Button } from './UI.jsx';
+import LineSidebar from './LineSidebar.jsx';
+import SpecularButton from './SpecularButton.jsx';
 import { speechSupported } from './VoiceButton.jsx';
 import { loginUrl } from '../lib/entry.js';
 
@@ -26,20 +28,17 @@ export function Navbar({ route, demo, user, health }) {
     <div className="store-switch">
       <span className="store-icon">{demo ? 'C' : (user?.email?.[0] || 'S').toUpperCase()}</span>
       <span><strong>{demo ? 'Corner Shop' : 'My shop'}</strong><small>{demo ? 'Demo workspace' : user?.email}</small></span>
-      <a href="#/settings" aria-label="Workspace settings"><ChevronDown size={15} /></a>
+      <SpecularButton href="#/settings" aria-label="Workspace settings"><ChevronDown size={15} /></SpecularButton>
     </div>
     <p className="nav-label">WORKSPACE</p>
-    <nav aria-label="Workspace">
-      {views.map(({ route: id, label, icon: Icon }) => <a key={id} href={`#/${id}`}
-        aria-current={route === id ? 'page' : undefined}><Icon size={19} /><span>{label}</span></a>)}
-    </nav>
+    <LineSidebar items={views} activeRoute={route} />
     <div className="sidebar-bottom">
-      <a className="shop-status" href="#/dashboard">
+      <SpecularButton className="shop-status" href="#/dashboard">
         <span className="health-icon"><Activity size={18} /></span>
         <span><small>SHOP HEALTH</small><strong>{health === null ? 'No data yet' : `${health} / 100`}</strong></span>
         <ArrowUpRight size={15} />
-      </a>
-      {demo && <a className="account-link" href={loginUrl}><LogIn size={17} /> Sign in to your shop</a>}
+      </SpecularButton>
+      {demo && <SpecularButton className="account-link" href={loginUrl}><LogIn size={17} /> Sign in to your shop</SpecularButton>}
     </div>
   </aside>;
 }
@@ -54,9 +53,9 @@ export function Topbar({ route, demo, user }) {
       <Button variant="secondary" onClick={() => { location.hash = speechSupported() ? '/sales?mode=voice' : '/sales'; }}>
         {speechSupported() ? <Mic size={17} /> : <ReceiptText size={17} />}<span>{speechSupported() ? 'Voice sale' : 'Log sale'}</span>
       </Button>
-      <a className="avatar" title={demo ? 'Account' : user?.email} aria-label="Account settings" href={demo ? loginUrl : '#/settings'}>
+      <SpecularButton className="avatar" title={demo ? 'Account' : user?.email} aria-label="Account settings" href={demo ? loginUrl : '#/settings'}>
         {demo ? 'CS' : user?.email?.slice(0, 2).toUpperCase()}
-      </a>
+      </SpecularButton>
     </div>
   </div>;
 }

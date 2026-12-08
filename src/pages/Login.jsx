@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowRight, Boxes, ChartNoAxesCombined, Mic, Sprout } from 'lucide-react';
 import { Brand } from '../components/Navbar.jsx';
 import SignupCaptcha from '../components/SignupCaptcha.jsx';
+import SpecularButton from '../components/SpecularButton.jsx';
 import { Button, Message } from '../components/UI.jsx';
 import { supabase } from '../lib/supabase.js';
 import { unwrap } from '../lib/store.js';
@@ -122,12 +123,12 @@ export default function Login({ onAccess, recovery = false, hasRecoverySession =
           </Button>
         </form>
         {supabase && mode === 'login' && <>
-          <button type="button" className="text-link" disabled={busy} onClick={() => selectMode('signup')}>Create an account</button>
-          <button type="button" className="text-link" disabled={busy} onClick={() => selectMode('forgot')}>Forgot password?</button>
+          <SpecularButton className="text-link" disabled={busy} onClick={() => selectMode('signup')}>Create an account</SpecularButton>
+          <SpecularButton className="text-link" disabled={busy} onClick={() => selectMode('forgot')}>Forgot password?</SpecularButton>
         </>}
-        {(signup || forgot) && <button type="button" className="text-link" disabled={busy}
-          onClick={() => selectMode('login')}>Back to sign in</button>}
-        <div className="login-demo"><a className="button secondary" href={demoUrl}>Try the demo <ArrowRight size={17} /></a></div>
+        {(signup || forgot) && <SpecularButton className="text-link" disabled={busy}
+          onClick={() => selectMode('login')}>Back to sign in</SpecularButton>}
+        <div className="login-demo"><Button variant="secondary" href={demoUrl}>Try the demo <ArrowRight size={17} /></Button></div>
       </div>
     </section>
   </main>;

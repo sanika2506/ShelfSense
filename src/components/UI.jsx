@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, CircleAlert, PackageOpen, X } from 'lucide-react';
+import SpecularButton from './SpecularButton.jsx';
 
 export function Button({ variant = 'primary', className = '', children, type = 'button', ...props }) {
-  return <button type={type} className={`button ${variant} ${className}`} {...props}>{children}</button>;
+  return <SpecularButton type={type} className={`button ${variant} ${className}`} {...props}>{children}</SpecularButton>;
 }
 
-export function IconButton({ label, children, ...props }) {
-  return <button type="button" className="icon-button" title={label} aria-label={label} {...props}>{children}</button>;
+export function IconButton({ label, className = '', children, ...props }) {
+  return <SpecularButton className={`icon-button ${className}`} title={label} aria-label={label} {...props}>{children}</SpecularButton>;
 }
 
 export function PageHeader({ label, title, description, actions }) {

@@ -3,6 +3,7 @@ import { Check, RotateCw, X } from 'lucide-react';
 import { Navbar, Topbar, views } from './components/Navbar.jsx';
 import { Button, Empty, Message } from './components/UI.jsx';
 import MarkdownDialog from './components/MarkdownDialog.jsx';
+import SpecularButton from './components/SpecularButton.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Inventory from './pages/Inventory.jsx';
 import Sales from './pages/Sales.jsx';
@@ -244,6 +245,6 @@ export default function App() {
     </div>
     {markdown && <MarkdownDialog batch={markdown} close={() => setMarkdown(null)} save={applyDiscount} />}
     {toast && <div className="toast" role="status"><Check size={19} /><span>{toast}</span>
-      <button aria-label="Dismiss notification" onClick={() => setToast('')}><X size={17} /></button></div>}
+      <SpecularButton aria-label="Dismiss notification" onClick={() => setToast('')}><X size={17} /></SpecularButton></div>}
   </div>;
 }

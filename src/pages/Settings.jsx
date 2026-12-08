@@ -24,7 +24,7 @@ export default function Settings({ settings, demo, user, saveSettings, signOut, 
       <section className="panel padded-panel">
         <PanelHeader title={demo ? 'Demo workspace' : 'Your account'} description={demo
           ? 'Demo inventory and sales are saved in this browser.' : user?.email} action={<CloudSun size={22} />} />
-        {demo ? <a href={loginUrl} className="button primary">Sign in to your shop</a>
+        {demo ? <Button href={loginUrl}>Sign in to your shop</Button>
           : <Button variant="secondary" onClick={async () => {
             try { await signOut(); } catch (error) { setSignoutError(error.message); }
           }}><LogOut size={17} /> Sign out</Button>}

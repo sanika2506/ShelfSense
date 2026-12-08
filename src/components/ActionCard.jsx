@@ -11,7 +11,7 @@ export default function ActionCard({ batch, stocked, onMarkdown }) {
         : stocked ? 'Check the expiry watchlist for batches that still need attention.'
           : 'Add inventory and log sales to get a daily markdown recommendation.'}</p>
       {batch ? <Button variant="light" onClick={() => onMarkdown(batch)}>Review markdown <ArrowRight size={17} /></Button>
-        : <a className="button light" href="#/inventory">Open inventory <ArrowRight size={17} /></a>}
+        : <Button variant="light" href="#/inventory">Open inventory <ArrowRight size={17} /></Button>}
     </div>
     {batch && <div className="action-detail">
       <div className="action-product"><div className="action-product-icon"><Box size={21} /></div><div>

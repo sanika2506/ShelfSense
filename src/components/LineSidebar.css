@@ -1,0 +1,90 @@
+.line-sidebar__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line-sidebar__item { position: relative; min-width: 0; }
+
+.line-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 43px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  color: #526157;
+  font-size: 14px;
+  font-weight: 580;
+}
+
+.line-sidebar__label { display: flex; align-items: center; gap: 10px; }
+.line-sidebar__marker { display: none; }
+.line-sidebar__link:hover { background: #f0f4ec; }
+.line-sidebar__link[aria-current="page"] { background: #e4efe3; color: #24563b; font-weight: 700; }
+
+@media (width > 850px) {
+  .line-sidebar { --line-gap: 7px; --line-accent: #24563b; }
+  .line-sidebar__list { gap: var(--line-gap); }
+
+  .line-sidebar__link {
+    --line-active: 0;
+    --line-effect: var(--line-active);
+    padding-inline-start: 38px;
+    color: color-mix(in srgb, #526157, var(--line-accent) calc(var(--line-effect) * 100%));
+  }
+
+  .line-sidebar__link[aria-current="page"] { --line-active: 1; }
+
+  .line-sidebar__marker,
+  .line-sidebar__item:not(:last-child)::after {
+    position: absolute;
+    inset-inline-start: 10px;
+    height: 1px;
+    border-radius: 1px;
+    pointer-events: none;
+    transform-origin: left center;
+  }
+
+  .line-sidebar__marker {
+    display: block;
+    top: 50%;
+    width: 23px;
+    background: color-mix(in srgb, #9aab9b, var(--line-accent) calc(var(--line-effect) * 100%));
+    transform: scaleX(calc(.55 + var(--line-effect) * .45));
+  }
+
+  .line-sidebar__item:not(:last-child)::after {
+    content: '';
+    top: calc(100% + var(--line-gap) / 2);
+    width: 8px;
+    background: #cad5c9;
+  }
+}
+
+@media (width > 850px) and (prefers-reduced-motion: no-preference) {
+  .line-sidebar__link {
+    --line-effect: max(var(--line-active), var(--line-proximity, 0));
+    transition: color 140ms ease-out, background-color 140ms ease-out;
+  }
+
+  .line-sidebar__label {
+    transform: translateX(calc(var(--line-effect) * 13px));
+    transition: transform 140ms ease-out;
+  }
+
+  .line-sidebar__marker { transition: transform 140ms ease-out, background-color 140ms ease-out; }
+
+  .line-sidebar__item:not(:last-child)::after {
+    transform: scaleX(calc(1 + var(--line-proximity, 0) * .6));
+    transition: transform 140ms ease-out;
+  }
+}
+
+@media (width <= 850px) {
+  .line-sidebar__list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+  .line-sidebar__link { justify-content: center; padding: 5px 2px; font-size: 10px; }
+  .line-sidebar__label { flex-direction: column; gap: 3px; }
+}

@@ -4,6 +4,7 @@ import {
   CloudSun, Github, IndianRupee, LayoutGrid, Mic, PackagePlus, ReceiptText,
   ShoppingBasket, Sprout, Tag, WifiOff,
 } from 'lucide-react';
+import SpecularButton from '../components/SpecularButton.jsx';
 import { addDays, dateKey, money } from '../lib/dates.js';
 import { createDemo } from '../lib/demo.js';
 import { demoUrl, loginUrl } from '../lib/entry.js';
@@ -35,7 +36,7 @@ function Brand() {
 }
 
 function DemoLink({ children = 'Try the live demo' }) {
-  return <a className="land-button land-button-primary" href={demoUrl}>{children}<ArrowUpRight size={18} /></a>;
+  return <SpecularButton className="land-button land-button-primary" href={demoUrl}>{children}<ArrowUpRight size={18} /></SpecularButton>;
 }
 
 function SectionHeading({ eyebrow, title, children }) {
@@ -146,7 +147,7 @@ export default function Landing() {
         <a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
       </nav>
       <div className="land-header-actions">
-        <a className="land-sign-in" href={loginUrl}>Sign in</a><DemoLink>Try the demo</DemoLink>
+        <SpecularButton className="land-sign-in" href={loginUrl}>Sign in</SpecularButton><DemoLink>Try the demo</DemoLink>
       </div>
     </header>
 
@@ -156,7 +157,7 @@ export default function Landing() {
           <p className="land-hero-kicker"><span /> Inventory copilot for Indian shops</p>
           <h1 id="landing-title">Stop losing money to <em>expired stock.</em></h1>
           <p className="land-lead">See what to sell first, when to mark it down, and what to reorder before you run out.</p>
-          <div className="land-hero-actions"><DemoLink /><a className="land-button land-button-outline" href={loginUrl}>Sign in <ArrowRight size={17} /></a></div>
+          <div className="land-hero-actions"><DemoLink /><SpecularButton className="land-button land-button-outline" href={loginUrl}>Sign in <ArrowRight size={17} /></SpecularButton></div>
           <p className="land-hero-note">Explore a stocked shop with sample sales. No account required.</p>
         </div>
         <DashboardPreview preview={preview} />
@@ -222,7 +223,7 @@ export default function Landing() {
       <section className="land-section land-faq" id="faq">
         <SectionHeading eyebrow="FAQ" title="Before you get started." />
         <div className="land-questions">{questions.map(([question, answer]) => <details key={question}>
-          <summary>{question}<ChevronDown size={20} /></summary><p>{answer}</p>
+          <SpecularButton as="summary">{question}<ChevronDown size={20} /></SpecularButton><p>{answer}</p>
         </details>)}</div>
       </section>
 
@@ -238,7 +239,7 @@ export default function Landing() {
         <nav aria-label="Footer">
           <a href="#features">Features</a><a href="#faq">FAQ</a><a href={demoUrl}>Demo</a><a href={loginUrl}>Sign in</a>
         </nav>
-        <a className="land-github" href={repoUrl}><Github size={19} /> GitHub <ArrowUpRight size={15} /></a>
+        <SpecularButton className="land-github" href={repoUrl}><Github size={19} /> GitHub <ArrowUpRight size={15} /></SpecularButton>
       </div>
       <div className="land-wrap land-footer-end"><span>© {new Date().getFullYear()} ShelfSense</span><a href="#landing-title">Back to top <ArrowDown size={14} /></a></div>
     </footer>

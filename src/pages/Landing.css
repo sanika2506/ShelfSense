@@ -62,7 +62,7 @@
   line-height: 1.2;
   transition: background-color 150ms ease, box-shadow 150ms ease;
 }
-.land-header .land-button { min-height: 43px; }
+.land-header .land-button { min-height: 44px; }
 .land-button-primary, .land-button-dark { --specular-edge: #e4f3d9; --specular-halo: #c9f2bd40; color: var(--surface); }
 .land-button-primary { background: var(--green); box-shadow: 0 3px 8px #163e2c28; }
 .land-button-primary:hover { background: var(--green-dark); }
@@ -137,7 +137,7 @@
 .land-preview-sales ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .land-preview-sales li { padding-top: 5px; color: var(--muted); font-size: 10px; }
 .land-preview-sales li strong { color: var(--ink); white-space: nowrap; }
-.land-preview-open { position: absolute; right: 4%; bottom: 5%; min-height: 36px; padding: 7px 10px; gap: 5px; font-size: 11px; }
+.land-preview-open { position: absolute; right: 4%; bottom: 5%; min-height: 44px; padding: 7px 10px; gap: 5px; font-size: 11px; }
 
 .land-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--border); }
 .land-trust li { display: flex; align-items: center; gap: 10px; padding: 15px clamp(9px, 1.55vw, 18px); min-height: 80px; }
@@ -226,7 +226,7 @@
   .land-header { top: 7px; grid-template-columns: 1fr auto; border-radius: 17px; row-gap: 4px; min-height: unset; margin-top: 9px; }
   .land-brand { font-size: 20px; gap: 7px; }
   .land-brand-icon { width: 32px; height: 32px; border-radius: 10px; }
-  .land-header .land-button { padding: 7px 9px; min-height: 38px; font-size: 12px; }
+  .land-header .land-button { padding: 7px 9px; min-height: 44px; font-size: 12px; }
   .land-header .land-button svg { display: none; }
   .land-login { padding-inline: 6px; font-size: 12px; }
   .land-nav { grid-row: 2; grid-column: 1/-1; justify-content: center; gap: clamp(14px, 5vw, 30px); width: 100%; padding: 6px 0 1px; border-top: 1px solid var(--border); }
@@ -274,7 +274,7 @@
   .land-header .land-brand { font-size: 18px; }
   .land-header .land-brand-icon { width: 28px; height: 28px; }
   .land-button { min-height: 44px; padding-inline: 10px; font-size: 12px; }
-  .land-preview-open { min-height: 36px; padding-inline: 7px; font-size: 10px; }
+  .land-preview-open { padding-inline: 7px; font-size: 10px; }
   .land-alert-sample { flex-wrap: wrap; }
   .land-cta-actions { grid-template-columns: minmax(0, 1fr); }
 }

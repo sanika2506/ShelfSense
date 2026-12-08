@@ -1,5 +1,5 @@
 import { money } from '../../lib/dates.js';
-import { Empty, PanelHeader } from '../UI.jsx';
+import { Empty, PanelHeader, TableRegion } from '../UI.jsx';
 
 const saleDate = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
@@ -16,7 +16,7 @@ export default function SalesHistory({ sales, names }) {
       {!sales.length ? (
         <Empty title="No sales logged" detail="Record a sale to start building your forecast." />
       ) : (
-        <div className="table-scroll">
+        <TableRegion label="Recent sales table">
           <table>
             <thead>
               <tr>
@@ -43,7 +43,7 @@ export default function SalesHistory({ sales, names }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableRegion>
       )}
     </section>
   );

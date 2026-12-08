@@ -84,3 +84,10 @@ The landing page shares the dashboard’s green and cream color palette. Amber m
 The frontend uses React, Vite, Tailwind CSS, Recharts, Lucide Icons, and GSAP. Supabase provides Postgres and email authentication. Open-Meteo supplies the weather forecast.
 
 The app assumes one shop per account, with INR and India Standard Time for sales and expiry. It estimates demand with sales history and category rules. Cost at risk is a projection. Verified waste avoided and stockouts prevented would require tracking subsequent sales, write-offs, and replenishment outcomes.
+
+## Code structure
+
+- `src/pages` and `src/components` render the landing page and workspace. `src/hooks` coordinates shop state, loading, and forecasts.
+- `src/lib/store.js` is the shop data layer for Supabase and the browser demo. `src/lib/shopInput.js` validates input before either mode writes it.
+- `src/lib/decisionRules.js` defines the forecast window, risk thresholds, markdown cap, and shop health weights. The forecast, risk, and health modules calculate results independently of React.
+- `test` covers rules and database behavior. `e2e` covers the browser flows. Run `npm run lint` before a build. To format edited files, pass their paths to `npm run format --`.

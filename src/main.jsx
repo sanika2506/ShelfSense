@@ -1,5 +1,6 @@
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import { resolveEntry } from './lib/entry.js';
 import './styles.css';
 
@@ -9,8 +10,16 @@ const Screen = lazy(workspace ? () => import('./App.jsx') : () => import('./page
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Suspense fallback={<main className="loading-screen" role="status">Opening ShelfSense…</main>}>
-      <Screen />
-    </Suspense>
+    <AppErrorBoundary>
+      <Suspense
+        fallback={
+          <main className="loading-screen" role="status">
+            Opening ShelfSense…
+          </main>
+        }
+      >
+        <Screen />
+      </Suspense>
+    </AppErrorBoundary>
   </StrictMode>,
 );

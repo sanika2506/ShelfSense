@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { batchRisks } from '../src/lib/risk.js';
+import { shopHealth } from '../src/lib/shopHealth.js';
+import { isShopDate, validateInventoryRow, validSaleItems } from '../src/lib/shopInput.js';
+
+test('expiry rules distinguish exact risk boundaries and cap markdowns', () => {
+  const today = '2026-12-08';
+  const rates = new Map([
+    ['green', 9],
+    ['amber-start', 8],
+    ['amber-end', 5],
+    ['red', 4],
+    ['cap', 0],
+  ]);
+  const products = [...rates.keys()].map((id) => ({ id }));
+  const batches = products.map(({ id }) => ({
+    id,
+    product_id: id,
+    qty: 10,
+    received_date: today,
+    expiry_date: '2026-12-09',
+  }));
+  const risks = new Map(batchRisks(batches, products, rates, today).map((risk) => [risk.id, risk]));
+  assert.deepEqual(
+    [...rates.keys()].map((id) => risks.get(id).level),
+    ['green', 'amber', 'amber', 'red', 'red'],
+  );
+  assert.deepEqual(
+    [...rates.keys()].map((id) => risks.get(id).discount),
+    [5, 10, 25, 30, 40],
+  );
+});
+
+test('shop health handles empty inventory and counts shortages only for measured demand', () => {
+  const shop = { products: [{}, {}, {}] };
+  assert.equal(shopHealth(null, [], []), null);
+  assert.equal(shopHealth({ products: [] }, [], []), null);
+  assert.equal(shopHealth(shop, [], []), 100);
+  assert.equal(
+    shopHealth(
+      shop,
+      [{ qty: 20, atRisk: 8 }],
+      [
+        { base: 2, qty: 4 },
+        { base: 3, qty: 0 },
+        { base: 0, qty: 8 },
+      ],
+    ),
+    55,
+  );
+});
+
+test('inventory validation checks real dates and rejects invalid stock and barcode values', () => {
+  const product = { name: '  Bread  ', cost: 12, price: 20, barcode: ' 8901234567890 ', lead_time_days: 2 };
+  const batch = { cost: 12, price: 20, qty: 3, received_date: '2026-12-08', expiry_date: '2026-12-09' };
+  assert.equal(validateInventoryRow('products', product).name, 'Bread');
+  assert.equal(validateInventoryRow('products', product).barcode, '8901234567890');
+  assert.throws(() => validateInventoryRow('products', { ...product, name: ' ' }), /name/);
+  assert.throws(() => validateInventoryRow('products', { ...product, barcode: 'AB\nCD' }), /barcode/);
+  assert.throws(() => validateInventoryRow('products', { ...product, price: 1e20 }), /price/);
+  assert.equal(isShopDate('2024-02-29'), true);
+  assert.equal(isShopDate('2026-02-29'), false);
+  assert.equal(isShopDate('2026-12-08T14:30:00'), false);
+  assert.throws(() => validateInventoryRow('batches', { ...batch, expiry_date: '2026-12-07' }), /dates/);
+  assert.throws(() => validateInventoryRow('batches', { ...batch, qty: 1.25 }), /stock quantity/);
+  assert.equal(validateInventoryRow('batches', { ...batch, id: 'batch', qty: 0 }).qty, 0);
+});
+
+test('sale boundary rejects empty, negative, zero, decimal and extreme quantities', () => {
+  assert.equal(validSaleItems([{ product_id: 'bread', qty: 2 }]), true);
+  for (const qty of [-1, 0, 2.5, 100_001, Infinity, '2']) {
+    assert.equal(validSaleItems([{ product_id: 'bread', qty }]), false);
+  }
+  assert.equal(validSaleItems([{ product_id: ' ', qty: 2 }]), false);
+  assert.equal(validSaleItems([]), false);
+  assert.equal(validSaleItems(null), false);
+});

@@ -58,15 +58,18 @@ async function stubAuth(page) {
 
 test('new signup opens /app within three seconds, loads sample stock, and supports reload and re-login', async ({ page, request }) => {
   if (!live) await stubAuth(page);
+  if (live) test.setTimeout(90_000);
   const email = `retail-${randomUUID()}@example.test`;
   await page.goto('/app#/login', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   const submittedAt = performance.now();
-  const redirect = page.waitForURL((url) => url.pathname === '/app' && url.hash === '', { timeout: 3000, waitUntil: 'commit' });
+  const redirect = page.waitForURL((url) => url.pathname === '/app' && url.hash === '', { timeout: 20_000, waitUntil: 'commit' });
   await Promise.all([redirect, page.getByRole('button', { name: 'Create account', exact: true }).click()]);
-  if (live) console.log(`Signup reached /app in ${Math.round(performance.now() - submittedAt)} ms.`);
+  const elapsedMs = Math.round(performance.now() - submittedAt);
+  if (live) console.log(`Signup reached /app in ${elapsedMs} ms.`);
+  expect.soft(elapsedMs, 'Time from signup submission to the signed-in workspace').toBeLessThanOrEqual(3000);
   await expect(page.getByText('Welcome to ShelfSense!')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your shop is ready' })).toBeVisible();
   await expect(page.getByText('Across 18 products')).toBeVisible();

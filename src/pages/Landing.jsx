@@ -4,11 +4,14 @@ import {
   CircleAlert, ClipboardList, Cloud, Github, Layers3, PackagePlus, Play, ReceiptText,
   ScanBarcode, Settings2, Sprout, Store,
 } from 'lucide-react';
+import FadeContent from '../components/FadeContent.jsx';
 import SpecularButton from '../components/SpecularButton.jsx';
 import { addDays, dateKey, daysBetween, money } from '../lib/dates.js';
 import { createDemo } from '../lib/demo.js';
 import { demoUrl, loginUrl, signupUrl } from '../lib/entry.js';
 import './Landing.css';
+
+const mistReveal = { effect: 'mist', duration: 1.2, initialOpacity: 0.16 };
 
 const links = [
   ['Features', '#features'],
@@ -66,7 +69,8 @@ function DashboardPreview({ preview }) {
   const peak = Math.max(1, ...preview.series);
   const weeklyRevenue = preview.series.reduce((total, value) => total + value, 0);
 
-  return <section id="live-demo" className="land-preview" aria-label="Live demo preview">
+  return <FadeContent as="section" id="live-demo" className="land-preview" aria-label="Live demo preview"
+    {...mistReveal} threshold={0.08}>
     <img className="land-preview-art" src="/landing-retail-art.webp" width="880" height="880" alt="" fetchPriority="high" />
     <div className="land-preview-dashboard">
       <header className="land-preview-header">
@@ -98,17 +102,17 @@ function DashboardPreview({ preview }) {
     <SpecularButton className="land-button land-button-dark land-preview-open" href={demoUrl}>
       Open Demo <ArrowUpRight size={14} aria-hidden="true" />
     </SpecularButton>
-  </section>;
+  </FadeContent>;
 }
 
 function Features({ preview }) {
   return <section className="land-section" id="features">
-    <header className="land-section-head">
+    <FadeContent as="header" className="land-section-head" {...mistReveal}>
       <p className="land-kicker">Features</p>
       <h2>Stockroom to checkout, in one view.</h2>
       <p>See what’s on your shelves and decide what to sell, mark down, or reorder next.</p>
-    </header>
-    <div className="land-bento">
+    </FadeContent>
+    <FadeContent className="land-bento" {...mistReveal} stagger={0.1}>
       <article className="land-feature land-feature-stock">
         <span className="land-feature-icon"><ScanBarcode size={21} aria-hidden="true" /></span>
         <h3>Smart Shelf &amp; Batch Tracking</h3>
@@ -147,7 +151,7 @@ function Features({ preview }) {
           <div><strong>Markdown applied</strong><small>Recorded in the shop’s action history</small></div>
         </div>
       </article>
-    </div>
+    </FadeContent>
   </section>;
 }
 
@@ -160,13 +164,13 @@ export default function Landing() {
       <nav className="land-nav" aria-label="Product"><ProductLinks /></nav>
       <div className="land-header-actions">
         <SpecularButton className="land-login" href={loginUrl}>Log In</SpecularButton>
-        <SpecularButton className="land-button land-button-orange" href={signupUrl}>Start Free <ArrowUpRight size={14} aria-hidden="true" /></SpecularButton>
+        <SpecularButton className="land-button land-button-primary" href={signupUrl}>Start Free <ArrowUpRight size={14} aria-hidden="true" /></SpecularButton>
       </div>
     </header>
 
     <main id="landing-main" className="land-wrap" tabIndex={-1}>
       <section className="land-hero" aria-labelledby="landing-title">
-        <div className="land-hero-copy">
+        <FadeContent className="land-hero-copy" {...mistReveal} trigger="mount" stagger={0.09}>
           <p className="land-kicker land-hero-kicker"><span /> Inventory for independent retailers</p>
           <h1 id="landing-title">Every shelf,<br /><em>in sync.</em></h1>
           <p className="land-lead">Track shelf stock in real time, know which batches expire next, and record every sale from one workspace.</p>
@@ -175,7 +179,7 @@ export default function Landing() {
             <SpecularButton className="land-button land-button-outline" href={signupUrl}>Get Started <ArrowUpRight size={17} aria-hidden="true" /></SpecularButton>
           </div>
           <a className="land-explore" href="#features"><ArrowDown size={15} aria-hidden="true" /> Explore ShelfSense</a>
-        </div>
+        </FadeContent>
         <DashboardPreview preview={preview} />
       </section>
 
@@ -193,7 +197,7 @@ export default function Landing() {
           <p className="land-kicker">How it works</p>
           <h2>Three steps to know what’s in stock.</h2>
         </header>
-        <ol className="land-steps">
+        <FadeContent as="ol" className="land-steps" {...mistReveal} stagger={0.1}>
           {steps.map(({ icon: Icon, title, detail }, index) => <li key={title}>
             <div className="land-step-head">
               <span className="land-feature-icon"><Icon size={22} aria-hidden="true" /></span>
@@ -202,16 +206,16 @@ export default function Landing() {
             <h3>{title}</h3>
             <p>{detail}</p>
           </li>)}
-        </ol>
+        </FadeContent>
       </section>
 
-      <section className="land-cta" aria-labelledby="land-cta-title">
+      <FadeContent as="section" className="land-cta" aria-labelledby="land-cta-title" {...mistReveal}>
         <div><h2 id="land-cta-title">Get your shelves in sync.</h2><p>Start with your shop or explore a sample inventory first.</p></div>
         <div className="land-cta-actions">
           <SpecularButton className="land-button land-button-dark" href={signupUrl}>Start Free <ArrowUpRight size={17} aria-hidden="true" /></SpecularButton>
           <SpecularButton className="land-button land-button-outline" href={demoUrl}>Launch Live Demo <ArrowRight size={17} aria-hidden="true" /></SpecularButton>
         </div>
-      </section>
+      </FadeContent>
     </main>
 
     <footer className="land-footer">

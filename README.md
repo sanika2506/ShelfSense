@@ -4,7 +4,7 @@ ShelfSense helps small retailers prevent stockouts and reduce losses from expire
 
 [Explore ShelfSense](https://shelf-sense-bgty.vercel.app/) · [Open the live demo](https://shelf-sense-bgty.vercel.app/app?demo=1)
 
-![ShelfSense desktop landing page and sample inventory dashboard](public/shelfsense-preview.jpg)
+![ShelfSense inventory workspace preview](public/shelfsense-preview.jpg)
 
 [Workspace overview](screenshots/dashboard.jpg) · [Reorder forecasts](screenshots/reorders.jpg) · [Mobile overview](screenshots/mobile.jpg)
 
@@ -17,10 +17,9 @@ npm ci
 npm run dev
 ```
 
-The root page explains how ShelfSense works. Click **Try the live demo** to open the inventory workspace at `/app` with 18 products, 8 batches, and 30 days of sales. Demo changes stay in your browser. Click **Sign in** to use a connected Supabase account.
+Open the [local landing page](http://127.0.0.1:5173/) and choose **Launch Live Demo**, or open the [demo workspace](http://127.0.0.1:5173/app?demo=1) directly. The demo starts with 18 products, 8 batches, and 270 sales across 30 days. It runs without a Supabase account, and demo changes stay in your browser. Choose **Log In** or **Start Free** on the landing page to use a connected Supabase account.
 
 ```sh
-npm test
 npm run build
 npm run preview
 ```
@@ -54,9 +53,19 @@ To re-enable account email verification, set `SIGNUP_REQUIRE_EMAIL_CONFIRMATION=
 
 Import the GitHub repository into Vercel with the Vite preset and deploy `main`. Set the signup and browser variables above before deployment. The build command is `npm run build` and the output directory is `dist`. The signup function runs in Tokyo (`hnd1`), in the same region as the ShelfSense Supabase project. If you deploy with a different Supabase project, set `regions` in `vercel.json` to the closest Vercel region. Use `vercel dev` to exercise the server signup endpoint locally. The browser demo works with Vite alone.
 
-## Signup tests
+## Tests
 
-Run `npm test` for endpoint and Postgres isolation checks. Install the Playwright Chromium browser and run `npm run test:e2e` for the browser signup and session tests. The default browser test uses isolated auth and inventory fixtures. Set `SHELFSENSE_E2E_URL` to a deployed test environment to exercise its real signup path. That test creates a disposable account with a random address. Set `PLAYWRIGHT_EXECUTABLE_PATH` to use a Chromium browser already installed on your machine.
+```sh
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Node suite covers inventory logic, the signup endpoint, and Postgres row-level isolation. The Playwright suite covers landing navigation, button and sidebar interactions, signup, sessions, and demo access. By default, browser tests run locally with isolated auth and inventory fixtures. Set `PLAYWRIGHT_EXECUTABLE_PATH` to use a Chromium browser already installed on your machine. Set `SHELFSENSE_E2E_URL` to a deployed test environment to exercise real signup, which creates a disposable account with a random address.
+
+## Interface and motion
+
+The landing page shares the dashboard’s green and cream color palette. Amber marks expiry alerts. The GSAP-powered FadeContent mist effect reveals the hero on load and feature cards and other sections as they enter view. The workspace sidebar and shared buttons respond to the pointer. These effects respect the browser’s reduced-motion preference.
 
 ## How it works
 
@@ -68,6 +77,6 @@ Run `npm test` for endpoint and Postgres isolation checks. Install the Playwrigh
 | Reorders | The forecast multiplies the base rate by applicable event and weather signals, then covers lead time plus two safety days and subtracts sellable stock. Overlapping events use the largest factor up to 3×. Weather data is cached for three hours and falls back to a neutral multiplier. |
 | Dashboard | Shows seven complete days of revenue and projected stock cost at risk. The health score starts at 100 and assigns equal weight to projected unit waste and the share of products with measured demand that need reordering. |
 
-The frontend uses React, Vite, Tailwind CSS, Recharts, and Lucide Icons. Supabase provides Postgres and email authentication. Open-Meteo supplies the weather forecast.
+The frontend uses React, Vite, Tailwind CSS, Recharts, Lucide Icons, and GSAP. Supabase provides Postgres and email authentication. Open-Meteo supplies the weather forecast.
 
 The app assumes one shop per account, with INR and India Standard Time for sales and expiry. It estimates demand with sales history and category rules. Cost at risk is a projection. Verified waste avoided and stockouts prevented would require tracking subsequent sales, write-offs, and replenishment outcomes.

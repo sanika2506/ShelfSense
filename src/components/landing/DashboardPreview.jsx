@@ -15,6 +15,9 @@ export default function DashboardPreview({ preview }) {
       className="land-preview"
       aria-label="Live demo preview"
       threshold={0.08}
+      effect="fade"
+      duration={0.45}
+      initialOpacity={0.65}
     >
       <img
         className="land-preview-art"

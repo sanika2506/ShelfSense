@@ -35,7 +35,7 @@ export function createMistMask(target, opacity) {
     {
       type: 'fractalNoise',
       baseFrequency: frequency,
-      numOctaves: 3,
+      numOctaves: 2,
       seed: Math.floor(Math.random() * 1000),
       result: 'noise',
     },
@@ -69,7 +69,7 @@ export function createMistMask(target, opacity) {
         (floor + (1 - floor) * (1 - smoothstep(front - edge, front + edge, level))).toFixed(3),
       ).join(' '),
     );
-    target.style.filter = `${url} blur(${(10 * (1 - progress)).toFixed(2)}px)`;
+    target.style.filter = `${url} blur(${(6 * (1 - progress)).toFixed(2)}px)`;
     target.style.visibility = progress <= 0 && floor <= 0 ? 'hidden' : 'inherit';
   };
 

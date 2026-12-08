@@ -38,6 +38,7 @@ export default function FadeContent({
   initialOpacity = 0.16,
   stagger = 0,
   trigger = 'scroll',
+  effect = 'mist',
   ...props
 }) {
   const ref = useRef(null);
@@ -46,37 +47,46 @@ export default function FadeContent({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const element = ref.current;
     const targets = stagger > 0 && element.children.length ? Array.from(element.children) : [element];
-    const masks = targets.map((target) => createMistMask(target, initialOpacity));
+    const masks = [];
     const release = () => masks.splice(0).forEach((mask) => mask.remove());
+    let context;
     let stopObserving;
 
-    const context = gsap.context(() => {
-      const animation = gsap.to(
-        masks.map((mask) => mask.state),
-        {
-          progress: 1,
-          duration,
-          stagger,
-          ease: 'power2.out',
-          paused: true,
-          onUpdate: () => masks.forEach((mask) => mask.render()),
-          onComplete: release,
-        },
-      );
+    function reveal() {
+      context = gsap.context(() => {
+        if (effect === 'fade') {
+          gsap.from(targets, { opacity: initialOpacity, duration, stagger, ease: 'power2.out' });
+          return;
+        }
 
-      if (trigger === 'mount' || !('IntersectionObserver' in window)) {
-        animation.play();
-      } else {
-        stopObserving = revealInViewport(element, threshold, () => animation.play());
-      }
-    }, element);
+        // Create SVG filters when the section enters view so hidden cards do no work at startup.
+        masks.push(...targets.map((target) => createMistMask(target, initialOpacity)));
+        gsap.to(
+          masks.map((mask) => mask.state),
+          {
+            progress: 1,
+            duration,
+            stagger,
+            ease: 'power2.out',
+            onUpdate: () => masks.forEach((mask) => mask.render()),
+            onComplete: release,
+          },
+        );
+      }, element);
+    }
+
+    if (trigger === 'mount' || !('IntersectionObserver' in window)) {
+      reveal();
+    } else {
+      stopObserving = revealInViewport(element, threshold, reveal);
+    }
 
     return () => {
       stopObserving?.();
-      context.revert();
+      context?.revert();
       release();
     };
-  }, [duration, initialOpacity, stagger, threshold, trigger]);
+  }, [duration, effect, initialOpacity, stagger, threshold, trigger]);
 
   return (
     <Element ref={ref} {...props}>

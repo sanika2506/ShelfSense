@@ -5,8 +5,17 @@ test('the landing mist settles when a section enters view and skips reduced moti
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const firstFeature = page.locator('.land-feature').first();
   const filter = () => firstFeature.evaluate((element) => getComputedStyle(element).filter);
-  await expect.poll(filter).toContain('fade-content-mask');
+  expect(await filter()).toBe('none');
+  await firstFeature.evaluate((element) => {
+    const observer = new MutationObserver(() => {
+      if (!element.style.filter.includes('fade-content-mask')) return;
+      element.dataset.mistStarted = 'true';
+      observer.disconnect();
+    });
+    observer.observe(element, { attributeFilter: ['style'] });
+  });
   await page.getByRole('navigation', { name: 'Product' }).getByRole('link', { name: 'Features' }).click();
+  await expect(firstFeature).toHaveAttribute('data-mist-started', 'true');
   await expect.poll(filter).toBe('none');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });

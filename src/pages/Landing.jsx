@@ -97,7 +97,13 @@ export default function Landing() {
 
       <main id="landing-main" className="land-wrap" tabIndex={-1}>
         <section className="land-hero" aria-labelledby="landing-title">
-          <FadeContent className="land-hero-copy" trigger="mount" stagger={0.09}>
+          <FadeContent
+            className="land-hero-copy"
+            trigger="mount"
+            effect="fade"
+            duration={0.45}
+            initialOpacity={0.65}
+          >
             <p className="land-kicker land-hero-kicker">
               <span /> Inventory for independent retailers
             </p>

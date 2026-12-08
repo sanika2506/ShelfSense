@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('the shared rim light follows the pointer on links and native buttons', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  const demo = page.locator('.land-hero-actions').getByRole('link', { name: 'Try the live demo' });
+  const demo = page.locator('.land-hero-actions').getByRole('link', { name: 'Launch Live Demo' });
   const rim = (control, property) => control.evaluate((element, key) =>
     getComputedStyle(element, '::after').getPropertyValue(key), property);
   const bounds = await demo.boundingBox();

@@ -1,5 +1,6 @@
 export const demoUrl = '/app?demo=1';
 export const loginUrl = '/app#/login';
+export const signupUrl = '/app#/login?mode=signup';
 
 export function resolveEntry({ pathname, search, hash }) {
   if (pathname === '/app' || pathname === '/app/') return { workspace: true };

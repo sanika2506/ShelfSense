@@ -28,8 +28,8 @@ async function createAccount(email, password, captchaToken) {
   }
 }
 
-export default function Login({ onAccess, recovery = false, hasRecoverySession = false }) {
-  const [formMode, setFormMode] = useState(recovery && !hasRecoverySession ? 'forgot' : 'login');
+export default function Login({ onAccess, initialMode = 'login', recovery = false, hasRecoverySession = false }) {
+  const [formMode, setFormMode] = useState(recovery && !hasRecoverySession ? 'forgot' : initialMode);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

@@ -39,6 +39,7 @@ export default function App() {
   const hash = useSyncExternalStore(subscribeToLocation, getLocation);
   const [slug, search = ''] = hash.replace(/^#\/?/, '').split('?');
   const route = slug === 'login' || views.some((view) => view.route === slug) ? slug : 'dashboard';
+  const routeParams = new URLSearchParams(search);
   const forceDemo = new URLSearchParams(window.location.search).get('demo') === '1';
   const [auth, setAuth] = useState({ ready: !supabase || forceDemo, user: null });
   const [recovering, setRecovering] = useState(recoveryCallback && !forceDemo);
@@ -221,12 +222,14 @@ export default function App() {
 
   if (!auth.ready) return <main className="loading-screen" role="status">Opening ShelfSense…</main>;
   if (recovering || (route === 'login' && !user)) {
-    return <Login onAccess={enterShop} recovery={recovering} hasRecoverySession={Boolean(user)} />;
+    const initialMode = routeParams.get('mode') === 'signup' ? 'signup' : 'login';
+    return <Login key={initialMode} initialMode={initialMode} onAccess={enterShop}
+      recovery={recovering} hasRecoverySession={Boolean(user)} />;
   }
   const activeRoute = route === 'login' ? 'dashboard' : route;
   const Page = pageByRoute[activeRoute];
   const pageProps = {
-    data, today, risks, reorders, params: new URLSearchParams(search), suggestions: reorders, weatherStatus,
+    data, today, risks, reorders, params: routeParams, suggestions: reorders, weatherStatus,
     events: data?.events, settings: data?.settings, demo: !user, user,
     onMarkdown: setMarkdown, save, remove, record, saveSettings, signOut, shopAction,
   };

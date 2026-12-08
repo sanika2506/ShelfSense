@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon-192.png', 'icon-512.png'],
-        workbox: { globPatterns: ['**/*.{js,css,html,png,woff2}'] },
+        workbox: { globPatterns: ['**/*.{js,css,html,png,webp,woff2}'] },
         manifest: {
           name: 'ShelfSense', short_name: 'ShelfSense',
           description: 'Inventory copilot for small retailers.',

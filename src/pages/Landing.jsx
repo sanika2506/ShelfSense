@@ -1,60 +1,51 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, BarChart3, Boxes, CalendarClock, ChevronDown,
-  CloudSun, Github, IndianRupee, LayoutGrid, Mic, PackagePlus, ReceiptText,
-  ShoppingBasket, Sprout, Tag, WifiOff,
+  ArrowDown, ArrowRight, ArrowUpRight, AudioLines, Bell, Box, Check,
+  CircleAlert, ClipboardList, Cloud, Github, Layers3, PackagePlus, Play, ReceiptText,
+  ScanBarcode, Settings2, Sprout, Store,
 } from 'lucide-react';
 import SpecularButton from '../components/SpecularButton.jsx';
-import { addDays, dateKey, money } from '../lib/dates.js';
+import { addDays, dateKey, daysBetween, money } from '../lib/dates.js';
 import { createDemo } from '../lib/demo.js';
-import { demoUrl, loginUrl } from '../lib/entry.js';
-import { dailyRates } from '../lib/forecast.js';
-import { batchRisks } from '../lib/risk.js';
+import { demoUrl, loginUrl, signupUrl } from '../lib/entry.js';
 import './Landing.css';
 
-const repoUrl = 'https://github.com/sanika2506/ShelfSense';
-const savedExample = 1500;
-
-const steps = [
-  { icon: PackagePlus, label: 'Add your stock', detail: 'Enter products and batches with their expiry dates and unit costs.' },
-  { icon: ReceiptText, label: 'Log what sells', detail: 'Record a sale by voice or type it in. ShelfSense deducts from the earliest-expiring sellable batch.' },
-  { icon: LayoutGrid, label: 'Act on the forecast', detail: 'Review markdowns and reorder quantities before stock expires or sells out.' },
+const links = [
+  ['Features', '#features'],
+  ['How It Works', '#how-it-works'],
+  ['Live Demo', '#live-demo'],
 ];
 
-const questions = [
-  ['Do I need to create an account?', 'No. The demo opens with sample products, batches, and sales. Sign in when you want to save your own shop data in the cloud.'],
-  ['Can I use ShelfSense when the internet goes out?', 'After opening the app once online, you can use the browser demo offline. Cloud inventory sync, live weather, and voice recognition may need an internet connection.'],
-  ['Which shops is it for?', 'ShelfSense is for smaller Indian retailers such as kirana shops, bakeries, and dairy counters that buy and sell stock in batches.'],
-  ['What makes a reorder suggestion change?', 'ShelfSense starts with recent sales and sellable stock, then accounts for supplier lead time, safety stock, festival events, and weather. Each recommendation shows how it was calculated.'],
+const stats = [
+  { icon: Layers3, title: 'Batch-level tracking', detail: 'Stock and expiry by batch' },
+  { icon: Cloud, title: 'Cloud-saved inventory', detail: 'Stock updates with each sale' },
+  { icon: ReceiptText, title: '30 days of sample sales', detail: 'Explore a stocked demo shop' },
+  { icon: Play, title: 'No account for the demo', detail: 'Open it straight from your browser' },
+];
+
+const steps = [
+  { icon: PackagePlus, title: 'Add your stock', detail: 'Enter products and batches with quantities, costs, and expiry dates.' },
+  { icon: AudioLines, title: 'Record what sells', detail: 'Log a sale by voice or by hand. ShelfSense deducts the oldest sellable stock first.' },
+  { icon: Bell, title: 'Act on the signals', detail: 'Check what’s running low, what expires soon, and how much to reorder.' },
 ];
 
 function Brand() {
   return <a className="land-brand" href="/" aria-label="ShelfSense home">
-    <span className="land-brand-icon"><Sprout size={23} strokeWidth={2.2} /></span>
-    <span>ShelfSense</span>
+    <span className="land-brand-icon"><Sprout size={20} strokeWidth={2.25} aria-hidden="true" /></span>
+    <span>ShelfSense<span className="land-brand-dot">.</span></span>
   </a>;
 }
 
-function DemoLink({ children = 'Try the live demo' }) {
-  return <SpecularButton className="land-button land-button-primary" href={demoUrl}>{children}<ArrowUpRight size={18} /></SpecularButton>;
-}
-
-function SectionHeading({ eyebrow, title, children }) {
-  return <header className="land-section-head">
-    <p className="land-kicker">{eyebrow}</p>
-    <h2>{title}</h2>
-    {children && <p>{children}</p>}
-  </header>;
+function ProductLinks() {
+  return links.map(([label, href]) => <a href={href} key={href}>{label}</a>);
 }
 
 function getPreview() {
   const today = dateKey();
-  const { products, sales, batches } = createDemo(today);
-  const risks = batchRisks(batches, products, dailyRates(sales, today), today);
-  const atRisk = risks.filter((batch) => batch.days >= 0 && batch.level !== 'green');
-  const priority = atRisk.reduce((best, batch) => (
-    !best || batch.atRisk * Number(batch.cost) > best.atRisk * Number(best.cost) ? batch : best
-  ), null);
+  const { products, batches, sales } = createDemo(today);
+  const productNames = new Map(products.map(({ id, name }) => [id, name]));
+  const expiry = batches.find((batch) => productNames.get(batch.product_id) === 'Whole Wheat Bread') || batches[0];
+  const expiryDays = daysBetween(today, expiry.expiry_date);
   const revenue = new Map();
   for (const sale of sales) {
     const day = dateKey(sale.sold_at);
@@ -62,186 +53,174 @@ function getPreview() {
   }
   const series = Array.from({ length: 7 }, (_, index) => revenue.get(addDays(today, index - 7)) || 0);
   return {
-    priority, series,
-    stock: batches.reduce((total, batch) => total + batch.qty, 0),
-    costAtRisk: atRisk.reduce((total, batch) => total + batch.atRisk * Number(batch.cost), 0),
+    products: products.length,
+    stock: batches.filter((batch) => batch.expiry_date >= today).reduce((total, batch) => total + batch.qty, 0),
+    expiry: { quantity: expiry.qty, product: productNames.get(expiry.product_id),
+      timing: expiryDays === 1 ? '1 day left' : expiryDays === 0 ? 'Expires today' : `${expiryDays} days left` },
+    series,
+    recentSales: sales.slice(0, 2).map((sale) => ({ ...sale, product: productNames.get(sale.product_id) })),
   };
 }
 
 function DashboardPreview({ preview }) {
-  const surface = useRef(null);
-  const tallest = Math.max(...preview.series);
-  const { priority } = preview;
-  function lean(event) {
-    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    surface.current.style.setProperty('--preview-x', `${((event.clientX - rect.left) / rect.width - 0.5) * 10}px`);
-    surface.current.style.setProperty('--preview-y', `${((event.clientY - rect.top) / rect.height - 0.5) * 8}px`);
-  }
-  function reset() {
-    surface.current.style.removeProperty('--preview-x');
-    surface.current.style.removeProperty('--preview-y');
-  }
-  return <div className="land-preview" onPointerMove={lean} onPointerLeave={reset}>
-    <div className="land-preview-surface" ref={surface}>
-      <div className="land-preview-header">
-        <span className="land-preview-logo"><Sprout size={22} /></span>
-        <div><strong>Corner Shop</strong><small>Sample workspace</small></div>
-        <span className="land-preview-live"><span /> Today</span>
-      </div>
-      <div className="land-preview-metrics">
-        <div><small><Boxes size={15} /> Sellable stock</small><strong>{preview.stock} <span>units</span></strong></div>
-        <div><small><IndianRupee size={15} /> Stock cost at risk</small><strong>{money(Math.round(preview.costAtRisk))}</strong></div>
+  const peak = Math.max(1, ...preview.series);
+  const weeklyRevenue = preview.series.reduce((total, value) => total + value, 0);
+
+  return <section id="live-demo" className="land-preview" aria-label="Live demo preview">
+    <img className="land-preview-art" src="/landing-retail-art.webp" width="880" height="880" alt="" fetchPriority="high" />
+    <div className="land-preview-dashboard">
+      <header className="land-preview-header">
+        <span className="land-preview-store"><Store size={18} aria-hidden="true" /></span>
+        <div><strong>Corner Shop</strong><small>Inventory overview</small></div>
+        <span className="land-preview-status"><span /> Sample data</span>
+      </header>
+      <div className="land-kpis">
+        <div><small>Sellable stock</small><strong>{preview.stock} <span>units</span></strong></div>
+        <div><small>Products</small><strong>{preview.products}</strong></div>
       </div>
       <div className="land-preview-chart">
-        <div><strong>Sales activity</strong><small>Last 7 days</small></div>
-        <div className="land-preview-bars" role="img" aria-label="Seven days of sample revenue, with a weekend peak">
-          {preview.series.map((amount, index) => <span key={index} style={{ '--bar': `${amount / tallest * 100}%` }} />)}
+        <div className="land-chart-title"><div><strong>Sales activity</strong><small>Last 7 days</small></div><b>{money(weeklyRevenue)}</b></div>
+        <div className="land-preview-bars" role="img" aria-label="Revenue for the last seven complete days of the sample shop">
+          {preview.series.map((value, index) => <span key={index} style={{ '--bar-height': `${value / peak * 100}%` }} />)}
         </div>
       </div>
-      {priority && <div className="land-priority">
-        <div className="land-priority-main">
-          <span className="land-priority-icon"><CalendarClock size={21} /></span>
-          <div><strong>{priority.product.name}</strong>
-            <small>{priority.days ? `Expires in ${priority.days} ${priority.days === 1 ? 'day' : 'days'}` : 'Expires today'}</small></div>
-        </div>
-        <span className="land-priority-tag"><Tag size={15} /> {priority.discount}% markdown</span>
-      </div>}
     </div>
-  </div>;
+    <div className="land-preview-alert">
+      <span className="land-alert-icon"><Bell size={17} aria-hidden="true" /></span>
+      <div><strong>Batch expiry alert</strong><small>{preview.expiry.product} · {preview.expiry.timing}</small></div>
+    </div>
+    <div className="land-preview-sales">
+      <header><strong>Recent sales</strong><ReceiptText size={15} aria-hidden="true" /></header>
+      <ul>
+        {preview.recentSales.map((sale) => <li key={sale.id}><span>{sale.product}</span><strong>{money(sale.total)}</strong></li>)}
+      </ul>
+    </div>
+    <SpecularButton className="land-button land-button-dark land-preview-open" href={demoUrl}>
+      Open Demo <ArrowUpRight size={14} aria-hidden="true" />
+    </SpecularButton>
+  </section>;
 }
 
-function SavingsCounter({ total }) {
-  const [amount, setAmount] = useState(total);
-  const value = useRef(null);
-  useEffect(() => {
-    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let frame = 0;
-    const element = value.current;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const animate = (now) => {
-        const progress = Math.min(1, (now - start) / 650);
-        setAmount(Math.round(total * (1 - (1 - progress) ** 3)));
-        if (progress < 1) frame = requestAnimationFrame(animate);
-      };
-      frame = requestAnimationFrame(animate);
-    }, { threshold: 0.5 });
-    observer.observe(element);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [total]);
-  return <span className="land-savings-value" ref={value}>
-    <span aria-hidden="true">{money(amount)}</span><span className="sr-only">{money(total)}</span>
-  </span>;
+function Features({ preview }) {
+  return <section className="land-section" id="features">
+    <header className="land-section-head">
+      <p className="land-kicker">Features</p>
+      <h2>Stockroom to checkout, in one view.</h2>
+      <p>See what’s on your shelves and decide what to sell, mark down, or reorder next.</p>
+    </header>
+    <div className="land-bento">
+      <article className="land-feature land-feature-stock">
+        <span className="land-feature-icon"><ScanBarcode size={21} aria-hidden="true" /></span>
+        <h3>Smart Shelf &amp; Batch Tracking</h3>
+        <p>See quantities, costs, and expiry dates for each delivery, even when the same product has several batches.</p>
+        <div className="land-feature-visual land-stock-sample">
+          <div className="land-mini-head"><span>Inventory</span><span>Sellable units</span></div>
+          <div><span className="land-mini-icon"><Box size={15} aria-hidden="true" /></span><span>{preview.expiry.product}<small>{preview.expiry.timing}</small></span><strong>{preview.expiry.quantity}</strong></div>
+          <div><span className="land-mini-icon"><Layers3 size={15} aria-hidden="true" /></span><span>All active batches</span><strong>{preview.stock}</strong></div>
+        </div>
+      </article>
+      <article className="land-feature land-feature-alert">
+        <span className="land-feature-icon"><Bell size={21} aria-hidden="true" /></span>
+        <h3>Low-Stock &amp; Expiry Alerts</h3>
+        <p>Catch low stock and expiring batches early, with reorder quantities and markdown suggestions.</p>
+        <div className="land-feature-visual land-alert-sample">
+          <CircleAlert size={19} aria-hidden="true" />
+          <div><strong>Expiring soon</strong><small>{preview.expiry.product} · {preview.expiry.quantity} units</small></div>
+          <span>{preview.expiry.timing}</span>
+        </div>
+      </article>
+      <article className="land-feature land-feature-sale">
+        <span className="land-feature-icon"><AudioLines size={21} aria-hidden="true" /></span>
+        <h3>Fast Sales &amp; Sale Requests</h3>
+        <p>Log sales by hand or voice. Review items before confirming and safely retry a sale if the connection drops.</p>
+        <div className="land-feature-visual land-sale-sample">
+          <span className="land-mini-icon"><AudioLines size={16} aria-hidden="true" /></span>
+          <span>“Sold two milk, one bread.”</span><Check size={17} aria-hidden="true" />
+        </div>
+      </article>
+      <article className="land-feature land-feature-settings">
+        <span className="land-feature-icon"><Settings2 size={21} aria-hidden="true" /></span>
+        <h3>Shop Settings &amp; Audit Logs</h3>
+        <p>Manage your shop location for local forecasts. ShelfSense records applied markdowns in the shop’s action history.</p>
+        <div className="land-feature-visual land-audit-sample">
+          <ClipboardList size={19} aria-hidden="true" />
+          <div><strong>Markdown applied</strong><small>Recorded in the shop’s action history</small></div>
+        </div>
+      </article>
+    </div>
+  </section>;
 }
 
 export default function Landing() {
   const [preview] = useState(getPreview);
-  return <div className="landing">
+  return <div className="landing" id="landing-top">
     <a className="land-skip" href="#landing-main">Skip to content</a>
     <header className="land-header land-wrap">
       <Brand />
-      <nav className="land-nav" aria-label="ShelfSense product">
-        <a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
-      </nav>
+      <nav className="land-nav" aria-label="Product"><ProductLinks /></nav>
       <div className="land-header-actions">
-        <SpecularButton className="land-sign-in" href={loginUrl}>Sign in</SpecularButton><DemoLink>Try the demo</DemoLink>
+        <SpecularButton className="land-login" href={loginUrl}>Log In</SpecularButton>
+        <SpecularButton className="land-button land-button-orange" href={signupUrl}>Start Free <ArrowUpRight size={14} aria-hidden="true" /></SpecularButton>
       </div>
     </header>
 
-    <main id="landing-main" className="land-wrap">
+    <main id="landing-main" className="land-wrap" tabIndex={-1}>
       <section className="land-hero" aria-labelledby="landing-title">
         <div className="land-hero-copy">
-          <p className="land-hero-kicker"><span /> Inventory copilot for Indian shops</p>
-          <h1 id="landing-title">Stop losing money to <em>expired stock.</em></h1>
-          <p className="land-lead">See what to sell first, when to mark it down, and what to reorder before you run out.</p>
-          <div className="land-hero-actions"><DemoLink /><SpecularButton className="land-button land-button-outline" href={loginUrl}>Sign in <ArrowRight size={17} /></SpecularButton></div>
-          <p className="land-hero-note">Explore a stocked shop with sample sales. No account required.</p>
+          <p className="land-kicker land-hero-kicker"><span /> Inventory for independent retailers</p>
+          <h1 id="landing-title">Every shelf,<br /><em>in sync.</em></h1>
+          <p className="land-lead">Track shelf stock in real time, know which batches expire next, and record every sale from one workspace.</p>
+          <div className="land-hero-actions">
+            <SpecularButton className="land-button land-button-dark" href={demoUrl}><Play size={16} aria-hidden="true" /> Launch Live Demo</SpecularButton>
+            <SpecularButton className="land-button land-button-outline" href={signupUrl}>Get Started <ArrowUpRight size={17} aria-hidden="true" /></SpecularButton>
+          </div>
+          <a className="land-explore" href="#features"><ArrowDown size={15} aria-hidden="true" /> Explore ShelfSense</a>
         </div>
         <DashboardPreview preview={preview} />
       </section>
 
       <ul className="land-trust" aria-label="ShelfSense at a glance">
-        <li><WifiOff size={20} /><span><strong>Works offline</strong><small>Demo available after the first load</small></span></li>
-        <li><Mic size={20} /><span><strong>Voice sales entry</strong><small>Say what you sold and review the draft</small></span></li>
-        <li><ShoppingBasket size={20} /><span><strong>Built for Indian retail</strong><small>Kirana shops, bakeries, and dairy counters</small></span></li>
+        {stats.map(({ icon: Icon, title, detail }) => <li key={title}>
+          <span className="land-trust-icon"><Icon size={19} aria-hidden="true" /></span>
+          <span><strong>{title}</strong><small>{detail}</small></span>
+        </li>)}
       </ul>
 
-      <section className="land-section" id="how-it-works">
-        <SectionHeading eyebrow="How it works" title="From stockroom to checkout." />
+      <Features preview={preview} />
+
+      <section className="land-section land-workflow" id="how-it-works">
+        <header className="land-section-head">
+          <p className="land-kicker">How it works</p>
+          <h2>Three steps to know what’s in stock.</h2>
+        </header>
         <ol className="land-steps">
-          {steps.map(({ icon: Icon, label, detail }) => <li className="land-card" key={label}>
-            <span className="land-feature-icon"><Icon size={23} /></span><h3>{label}</h3><p>{detail}</p>
+          {steps.map(({ icon: Icon, title, detail }, index) => <li key={title}>
+            <div className="land-step-head">
+              <span className="land-feature-icon"><Icon size={22} aria-hidden="true" /></span>
+              <span className="land-step-number" aria-hidden="true">0{index + 1}</span>
+            </div>
+            <h3>{title}</h3>
+            <p>{detail}</p>
           </li>)}
         </ol>
       </section>
 
-      <section className="land-section" id="features">
-        <SectionHeading eyebrow="Features" title="Know which shelves need you today." />
-        <div className="land-features">
-          <article className="land-card land-feature-large land-feature-dark">
-            <span className="land-feature-icon"><CalendarClock size={23} /></span>
-            <h3>Expiry radar</h3><p>Spot at-risk batches and preview a markdown against your break-even price.</p>
-            <div className="land-feature-sample"><span>Whole Wheat Bread</span><span><span className="land-expiry-dot" /> Expires tomorrow</span></div>
-          </article>
-          <article className="land-card land-feature-large land-feature-cream">
-            <span className="land-feature-icon"><BarChart3 size={23} /></span>
-            <h3>Smart reorders</h3><p>Order against recent sales, supplier lead times, and the stock you can still sell.</p>
-            <div className="land-feature-sample"><span>Suggested order</span><span>Includes a two-day buffer</span></div>
-          </article>
-          <article className="land-card">
-            <span className="land-feature-icon"><Mic size={22} /></span><h3>Voice sales</h3>
-            <p>Start with “sold two milk, one bread” and review each item before confirming.</p>
-          </article>
-          <article className="land-card">
-            <span className="land-feature-icon"><CloudSun size={22} /></span><h3>Festival and weather signals</h3>
-            <p>Adjust demand for holidays, hot days, rain, and your own promotions.</p>
-          </article>
-          <article className="land-card">
-            <span className="land-feature-icon"><WifiOff size={22} /></span><h3>Installable web app</h3>
-            <p>Keep the demo on your device and reopen it even when the shop loses internet.</p>
-          </article>
-        </div>
-      </section>
-
-      <section className="land-savings" aria-labelledby="land-savings-title">
-        <div>
-          <p className="land-kicker">Illustrative weekly example</p>
-          <h2 id="land-savings-title">What earlier markdowns could save.</h2>
-          <SavingsCounter total={savedExample} />
-          <p>Less stock written off in this example. Actual savings depend on what sells after a markdown.</p>
-        </div>
-        <div className="land-comparison">
-          <div><span>Before</span><strong>{money(2400)}</strong><progress max="2400" value="2400" aria-label="Before, 2400 rupees written off" /></div>
-          <div><span>After</span><strong>{money(2400 - savedExample)}</strong><progress max="2400" value={2400 - savedExample} aria-label="After, 900 rupees written off" /></div>
-          <small>Value of stock written off</small>
-        </div>
-      </section>
-
-      <section className="land-section land-faq" id="faq">
-        <SectionHeading eyebrow="FAQ" title="Before you get started." />
-        <div className="land-questions">{questions.map(([question, answer]) => <details key={question}>
-          <SpecularButton as="summary">{question}<ChevronDown size={20} /></SpecularButton><p>{answer}</p>
-        </details>)}</div>
-      </section>
-
       <section className="land-cta" aria-labelledby="land-cta-title">
-        <div><h2 id="land-cta-title">Put your stock to work.</h2><p>Open the demo and review your first expiry alert.</p></div>
-        <DemoLink />
+        <div><h2 id="land-cta-title">Get your shelves in sync.</h2><p>Start with your shop or explore a sample inventory first.</p></div>
+        <div className="land-cta-actions">
+          <SpecularButton className="land-button land-button-dark" href={signupUrl}>Start Free <ArrowUpRight size={17} aria-hidden="true" /></SpecularButton>
+          <SpecularButton className="land-button land-button-outline" href={demoUrl}>Launch Live Demo <ArrowRight size={17} aria-hidden="true" /></SpecularButton>
+        </div>
       </section>
     </main>
 
     <footer className="land-footer">
       <div className="land-wrap land-footer-content">
-        <div><Brand /><p>Inventory tools for independent retailers.</p></div>
-        <nav aria-label="Footer">
-          <a href="#features">Features</a><a href="#faq">FAQ</a><a href={demoUrl}>Demo</a><a href={loginUrl}>Sign in</a>
-        </nav>
-        <SpecularButton className="land-github" href={repoUrl}><Github size={19} /> GitHub <ArrowUpRight size={15} /></SpecularButton>
+        <Brand />
+        <nav aria-label="Footer"><ProductLinks /></nav>
+        <SpecularButton className="land-github" href="https://github.com/sanika2506/ShelfSense"><Github size={18} aria-hidden="true" /> GitHub <ArrowUpRight size={15} aria-hidden="true" /></SpecularButton>
       </div>
-      <div className="land-wrap land-footer-end"><span>© {new Date().getFullYear()} ShelfSense</span><a href="#landing-title">Back to top <ArrowDown size={14} /></a></div>
+      <div className="land-wrap land-footer-end"><span>© {new Date().getFullYear()} ShelfSense</span><a href="#landing-top">Back to top <ArrowUpRight size={14} aria-hidden="true" /></a></div>
     </footer>
   </div>;
 }
